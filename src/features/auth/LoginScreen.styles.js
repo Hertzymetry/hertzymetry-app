@@ -1,0 +1,33 @@
+import { StyleSheet } from 'react-native';
+
+export const styles = StyleSheet.create({
+  container: { flex: 1 },
+  scrollContent: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 40 },
+  glow1: { position: 'absolute', top: '20%', left: '10%', width: 250, height: 250, borderRadius: 125, opacity: 0.3 },
+  glow2: { position: 'absolute', bottom: '20%', right: '10%', width: 250, height: 250, borderRadius: 125, opacity: 0.3 },
+  brandSection: { alignItems: 'center', marginBottom: 28 },
+  brandIcon: {
+    width: 48, height: 48, borderRadius: 24, justifyContent: 'center', alignItems: 'center',
+    marginBottom: 16, backgroundColor: '#0ea5e9',
+    elevation: 4, shadowColor: '#0ea5e9', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8,
+  },
+  brandIconText: { fontSize: 24 },
+  title: { fontSize: 24, fontWeight: '800', letterSpacing: -0.5 },
+  subtitle: { fontSize: 13, marginTop: 4 },
+  card: { borderRadius: 32, borderWidth: 1, padding: 24, gap: 18, elevation: 3, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 12 },
+  errorBox: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12, borderRadius: 24, borderWidth: 1 },
+  errorIcon: { fontSize: 14 },
+  errorText: { fontSize: 11, fontWeight: '700', flex: 1 },
+  fieldGroup: { gap: 6 },
+  label: { fontSize: 11, fontWeight: '700' },
+  labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  forgotLink: { fontSize: 11, fontWeight: '800' },
+  inputWrapper: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: 24, paddingHorizontal: 12 },
+  inputIcon: { fontSize: 14, marginRight: 8 },
+  input: { flex: 1, fontSize: 13, fontWeight: '600', paddingVertical: 10 },
+  submitBtn: { paddingVertical: 12, borderRadius: 24, alignItems: 'center', justifyContent: 'center', elevation: 1 },
+  submitText: { color: '#fff', fontSize: 13, fontWeight: '800' },
+  footer: { flexDirection: 'row', justifyContent: 'center', marginTop: 20, flexWrap: 'wrap' },
+  footerText: { fontSize: 11 },
+  footerLink: { fontSize: 11, fontWeight: '800' },
+});

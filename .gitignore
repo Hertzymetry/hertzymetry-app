@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Expo files
+.expo/
+dist/
+web-build/
+
+# Native builds
+android/app/build/
+android/build/
+ios/build/
+*.apk
+*.aar
+*.app
+*.ipa
+
+# Local env files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# System files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "364876540108",
+    "project_id": "hertzymetry",
+    "storage_bucket": "hertzymetry.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:364876540108:android:2790a9c8f23e85b9a6ba69",
+        "android_client_info": {
+          "package_name": "com.hertzymetry.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDnTsjrKJlHiD-6FoaVjUuLU3Aoe5ZoWDw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

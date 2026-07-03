@@ -1,0 +1,31 @@
+import { StyleSheet } from 'react-native';
+
+export const styles = StyleSheet.create({
+  container: { flex: 1 },
+  scrollContent: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 40 },
+  glow1: { position: 'absolute', top: '15%', left: '10%', width: 250, height: 250, borderRadius: 125, opacity: 0.3 },
+  glow2: { position: 'absolute', bottom: '15%', right: '10%', width: 250, height: 250, borderRadius: 125, opacity: 0.3 },
+  brandSection: { alignItems: 'center', marginBottom: 24 },
+  brandIcon: {
+    width: 48, height: 48, borderRadius: 24, justifyContent: 'center', alignItems: 'center',
+    marginBottom: 16, backgroundColor: '#0ea5e9',
+    elevation: 4, shadowColor: '#0ea5e9', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8,
+  },
+  brandIconText: { fontSize: 24 },
+  title: { fontSize: 22, fontWeight: '800', letterSpacing: -0.5 },
+  subtitle: { fontSize: 13, marginTop: 4, textAlign: 'center' },
+  card: { borderRadius: 32, borderWidth: 1, padding: 24, gap: 14, elevation: 3, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 12 },
+  msgBox: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12, borderRadius: 24, borderWidth: 1 },
+  msgIcon: { fontSize: 14 },
+  msgText: { fontSize: 11, fontWeight: '700', flex: 1 },
+  fieldGroup: { gap: 5 },
+  label: { fontSize: 11, fontWeight: '700' },
+  inputWrapper: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: 24, paddingHorizontal: 12 },
+  inputIcon: { fontSize: 14, marginRight: 8 },
+  input: { flex: 1, fontSize: 13, fontWeight: '600', paddingVertical: 9 },
+  submitBtn: { paddingVertical: 12, borderRadius: 24, alignItems: 'center', marginTop: 6, elevation: 1 },
+  submitText: { color: '#fff', fontSize: 13, fontWeight: '800' },
+  footer: { flexDirection: 'row', justifyContent: 'center', marginTop: 20 },
+  footerText: { fontSize: 11 },
+  footerLink: { fontSize: 11, fontWeight: '800' },
+});

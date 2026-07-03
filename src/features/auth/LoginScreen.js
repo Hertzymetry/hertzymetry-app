@@ -1,0 +1,133 @@
+import React, { useState } from 'react';
+import {
+  View, Text, TextInput, TouchableOpacity, StyleSheet,
+  KeyboardAvoidingView, Platform, ScrollView, ActivityIndicator,
+} from 'react-native';
+import { useTheme } from '../../context/ThemeContext';
+import { useAuth } from '../../context/AuthContext';
+import { styles } from './LoginScreen.styles';
+
+export default function LoginScreen({ navigation }) {
+  const { colors } = useTheme();
+  const { login } = useAuth();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleLogin = async () => {
+    setError('');
+    if (!email || !password) {
+      setError('Email and password are required');
+      return;
+    }
+    setLoading(true);
+    try {
+      await login(email, password);
+      // Navigation handled by AppNavigator auth state change
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <KeyboardAvoidingView
+      style={[styles.container, { backgroundColor: colors.background }]}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+        {/* Background glow effects */}
+        <View style={[styles.glow1, { backgroundColor: colors.primaryLight }]} />
+        <View style={[styles.glow2, { backgroundColor: colors.primaryLight }]} />
+
+        {/* Brand Header */}
+        <View style={styles.brandSection}>
+          <View style={styles.brandIcon}>
+            <Text style={styles.brandIconText}>⚡</Text>
+          </View>
+          <Text style={[styles.title, { color: colors.textPrimary }]}>Welcome back</Text>
+          <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+            Access the Hertzymetry industrial control dashboard.
+          </Text>
+        </View>
+
+        {/* Login Card */}
+        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.surfaceBorder }]}>
+          {error ? (
+            <View style={[styles.errorBox, { backgroundColor: colors.dangerLight, borderColor: colors.dangerBorder }]}>
+              <Text style={styles.errorIcon}>⚠️</Text>
+              <Text style={[styles.errorText, { color: colors.dangerText }]}>{error}</Text>
+            </View>
+          ) : null}
+
+          {/* Email */}
+          <View style={styles.fieldGroup}>
+            <Text style={[styles.label, { color: colors.textSecondary }]}>Email Address</Text>
+            <View style={[styles.inputWrapper, { backgroundColor: colors.surfaceAlt, borderColor: colors.border }]}>
+              <Text style={styles.inputIcon}>📧</Text>
+              <TextInput
+                style={[styles.input, { color: colors.textPrimary }]}
+                placeholder="name@company.com"
+                placeholderTextColor={colors.textTertiary}
+                value={email}
+                onChangeText={setEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
+            </View>
+          </View>
+
+          {/* Password */}
+          <View style={styles.fieldGroup}>
+            <View style={styles.labelRow}>
+              <Text style={[styles.label, { color: colors.textSecondary }]}>Password</Text>
+              <TouchableOpacity onPress={() => alert('Please contact system supervisor (Level 4 clearance) to request a credentials reset.')}>
+                <Text style={[styles.forgotLink, { color: colors.primaryText }]}>Forgot Password?</Text>
+              </TouchableOpacity>
+            </View>
+            <View style={[styles.inputWrapper, { backgroundColor: colors.surfaceAlt, borderColor: colors.border }]}>
+              <Text style={styles.inputIcon}>🔒</Text>
+              <TextInput
+                style={[styles.input, { color: colors.textPrimary }]}
+                placeholder="••••••••"
+                placeholderTextColor={colors.textTertiary}
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry
+              />
+            </View>
+          </View>
+
+          {/* Submit */}
+          <TouchableOpacity
+            style={[styles.submitBtn, { backgroundColor: colors.primary, opacity: loading ? 0.6 : 1 }]}
+            onPress={handleLogin}
+            disabled={loading}
+            activeOpacity={0.8}
+          >
+            {loading ? (
+              <ActivityIndicator color="#fff" size="small" />
+            ) : (
+              <Text style={styles.submitText}>Sign in to Console →</Text>
+            )}
+          </TouchableOpacity>
+        </View>
+
+        {/* Footer */}
+        <View style={styles.footer}>
+          <Text style={[styles.footerText, { color: colors.textTertiary }]}>
+            Don't have an operator account?{' '}
+          </Text>
+          <TouchableOpacity onPress={() => navigation.navigate('Signup')}>
+            <Text style={[styles.footerLink, { color: colors.primaryText }]}>Register node administrator</Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
+
+
