@@ -3,12 +3,13 @@ import { View, Text, TouchableOpacity, Modal, FlatList, StyleSheet, StatusBar, P
 import { useTheme } from '../../../context/ThemeContext';
 import { useWebSocket } from '../../../context/WebSocketContext';
 import { useAuth } from '../../../context/AuthContext';
-import { NODES, getNodeLabel } from '../../../constants/nodes';
+import { useDevices } from '../../../context/DeviceContext';
 import { styles } from './Header.styles';
 
 export default function Header() {
   const { colors, isDark, toggleTheme } = useTheme();
-  const { isConnected, activeNode, setActiveNode } = useWebSocket();
+  const { isConnected } = useWebSocket();
+  const { devices, activeDevice, setActiveDevice, getDeviceLabel } = useDevices();
   const { user } = useAuth();
   const [showNodePicker, setShowNodePicker] = useState(false);
 
@@ -60,7 +61,9 @@ export default function Header() {
       <View style={[styles.nodeBar, { backgroundColor: colors.surfaceAlt, borderBottomColor: colors.borderLight }]}>
         <Text style={[styles.nodeLabel, { color: colors.textTertiary }]}>Active Node:</Text>
         <TouchableOpacity onPress={() => setShowNodePicker(true)} style={[styles.nodeSelector, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <Text style={[styles.nodeSelectorText, { color: colors.primaryText }]}>{getNodeLabel(activeNode)}</Text>
+          <Text style={[styles.nodeSelectorText, { color: colors.primaryText }]}>
+            {getDeviceLabel(activeDevice) || 'Select Device'}
+          </Text>
           <Text style={{ fontSize: 10, color: colors.textTertiary }}>▼</Text>
         </TouchableOpacity>
       </View>
@@ -70,22 +73,26 @@ export default function Header() {
         <TouchableOpacity style={styles.modalOverlay} activeOpacity={1} onPress={() => setShowNodePicker(false)}>
           <View style={[styles.pickerBox, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <Text style={[styles.pickerTitle, { color: colors.textPrimary }]}>Select Active Node</Text>
-            <FlatList
-              data={NODES}
-              keyExtractor={(item) => item.id}
-              renderItem={({ item }) => (
-                <TouchableOpacity
-                  onPress={() => { setActiveNode(item.id); setShowNodePicker(false); }}
-                  style={[styles.pickerItem, activeNode === item.id && { backgroundColor: colors.primaryLight }]}
-                >
-                  <View>
-                    <Text style={[styles.pickerItemLabel, { color: colors.textPrimary }]}>{item.label}</Text>
-                    <Text style={[styles.pickerItemSub, { color: colors.textTertiary }]}>{item.location}</Text>
-                  </View>
-                  {activeNode === item.id && <Text style={{ fontSize: 14, color: colors.primary }}>✓</Text>}
-                </TouchableOpacity>
-              )}
-            />
+            {devices.length === 0 ? (
+              <Text style={{ padding: 16, color: colors.textSecondary, textAlign: 'center' }}>No devices claimed yet.</Text>
+            ) : (
+              <FlatList
+                data={devices}
+                keyExtractor={(item) => item.serialNumber}
+                renderItem={({ item }) => (
+                  <TouchableOpacity
+                    onPress={() => { setActiveDevice(item.serialNumber); setShowNodePicker(false); }}
+                    style={[styles.pickerItem, activeDevice === item.serialNumber && { backgroundColor: colors.primaryLight }]}
+                  >
+                    <View>
+                      <Text style={[styles.pickerItemLabel, { color: colors.textPrimary }]}>{item.label}</Text>
+                      <Text style={[styles.pickerItemSub, { color: colors.textTertiary }]}>{item.location}</Text>
+                    </View>
+                    {activeDevice === item.serialNumber && <Text style={{ fontSize: 14, color: colors.primary }}>✓</Text>}
+                  </TouchableOpacity>
+                )}
+              />
+            )}
           </View>
         </TouchableOpacity>
       </Modal>

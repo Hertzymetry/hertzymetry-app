@@ -9,6 +9,8 @@ web-build/
 # Native builds
 android/app/build/
 android/build/
+android/.gradle/
+android/app/.cxx/
 ios/build/
 *.apk
 *.aar

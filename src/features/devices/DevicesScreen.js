@@ -8,7 +8,7 @@ import { styles } from './DevicesScreen.styles';
 
 export default function DevicesScreen({ navigation }) {
   const { colors } = useTheme();
-  const { devices, loading } = useDevices();
+  const { devices, loading, releaseDevice } = useDevices();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [selectedDevice, setSelectedDevice] = useState(null);
@@ -46,6 +46,31 @@ export default function DevicesScreen({ navigation }) {
       setIsRebooting(false);
       Alert.alert('Reboot Command', `ESP32 controller "${selectedDevice.id}" reboot command acknowledged via Over-The-Air pipeline.`);
     }, 2000);
+  };
+
+  const handleRemoveDevice = () => {
+    if (!selectedDevice) return;
+    Alert.alert(
+      'Remove Device',
+      `Are you sure you want to remove "${selectedDevice.label}"? This will reset the device WiFi credentials and reboot the hardware back into setup mode.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { 
+          text: 'Remove', 
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              const dev = selectedDevice;
+              setSelectedDevice(null);
+              await releaseDevice(dev._id);
+              Alert.alert('Success', 'Device removed successfully');
+            } catch (e) {
+              Alert.alert('Error', e.message);
+            }
+          }
+        }
+      ]
+    );
   };
 
   return (
@@ -216,6 +241,13 @@ export default function DevicesScreen({ navigation }) {
             </View>
 
             <View style={[styles.modalFooter, { backgroundColor: colors.surfaceAlt, borderTopColor: colors.borderLight }]}>
+              <TouchableOpacity
+                style={[styles.modalBtnDanger, { marginRight: 'auto' }]}
+                onPress={handleRemoveDevice}
+              >
+                <Text style={styles.modalBtnDangerText}>🗑 Remove Device</Text>
+              </TouchableOpacity>
+              
               <TouchableOpacity
                 style={[styles.modalBtnDanger, { opacity: isRebooting || selectedDevice?.status === 'Offline' ? 0.5 : 1 }]}
                 onPress={executeReboot}

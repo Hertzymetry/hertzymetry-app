@@ -58,6 +58,33 @@ export function DeviceProvider({ children }) {
     return data;
   };
 
+  const releaseDevice = async (deviceId) => {
+    const res = await fetch(`${API_BASE_URL}/api/devices/${deviceId}/release`, {
+      method: 'DELETE',
+      headers: { 
+        Authorization: `Bearer ${token}` 
+      }
+    });
+    
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to release device');
+    
+    await fetchDevices();
+    
+    // Switch active device if we deleted the current one
+    setDevices(prev => {
+      const remaining = prev.filter(d => d._id !== deviceId);
+      if (remaining.length > 0) {
+        setActiveDevice(remaining[0].serialNumber);
+      } else {
+        setActiveDevice(null);
+      }
+      return remaining;
+    });
+    
+    return data;
+  };
+
   const getDeviceLabel = (serialNumber) => {
     const d = devices.find(device => device.serialNumber === serialNumber);
     return d ? d.label : serialNumber;
@@ -70,6 +97,7 @@ export function DeviceProvider({ children }) {
       setActiveDevice,
       loading,
       claimDevice,
+      releaseDevice,
       fetchDevices,
       getDeviceLabel
     }}>
