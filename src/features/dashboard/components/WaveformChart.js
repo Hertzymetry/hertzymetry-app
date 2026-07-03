@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, Alert } from 'react-native';
 import RNFS from 'react-native-fs';
 import RNShare from 'react-native-share';
 import { LineChart } from 'react-native-gifted-charts';
-import Card from '../../../components/Card';
+import Card from '../../../components/shared/Card';
 import { styles, CHART_WIDTH } from '../DashboardScreen.styles';
 
 export default function WaveformChart({ dataStream, colors, isDark, lastDataTime }) {

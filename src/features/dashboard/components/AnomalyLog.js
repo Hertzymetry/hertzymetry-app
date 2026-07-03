@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import Card from '../../../components/Card';
+import Card from '../../../components/shared/Card';
 import { styles } from '../DashboardScreen.styles';
 
 function SeverityBadge({ score, colors }) {

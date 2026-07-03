@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text } from 'react-native';
-import Card from '../../../components/Card';
+import Card from '../../../components/shared/Card';
 import { styles } from '../DashboardScreen.styles';
 
 const CARD_CONFIG = [
