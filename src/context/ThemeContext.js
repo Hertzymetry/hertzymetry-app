@@ -5,7 +5,7 @@ import { lightTheme, darkTheme } from '../theme/colors';
 const ThemeContext = createContext();
 
 export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState('light');
+  const [theme, setTheme] = useState('dark');
   const colors = theme === 'dark' ? darkTheme : lightTheme;
   const isDark = theme === 'dark';
 

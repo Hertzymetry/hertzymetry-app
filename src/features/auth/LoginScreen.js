@@ -15,6 +15,7 @@ export default function LoginScreen({ navigation }) {
   const { login, googleLogin } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -123,7 +124,7 @@ export default function LoginScreen({ navigation }) {
                 <Text style={[styles.forgotLink, { color: colors.primaryText }]}>Forgot Password?</Text>
               </TouchableOpacity>
             </View>
-            <View style={[styles.inputWrapper, { backgroundColor: colors.surfaceAlt, borderColor: colors.border }]}>
+            <View style={[styles.inputWrapper, { backgroundColor: colors.surfaceAlt, borderColor: colors.border, paddingRight: 40 }]}>
               <Text style={styles.inputIcon}>🔒</Text>
               <TextInput
                 style={[styles.input, { color: colors.textPrimary }]}
@@ -131,8 +132,14 @@ export default function LoginScreen({ navigation }) {
                 placeholderTextColor={colors.textTertiary}
                 value={password}
                 onChangeText={setPassword}
-                secureTextEntry
+                secureTextEntry={!showPassword}
               />
+              <TouchableOpacity 
+                style={{ position: 'absolute', right: 12, height: '100%', justifyContent: 'center' }} 
+                onPress={() => setShowPassword(!showPassword)}
+              >
+                <Text style={{ fontSize: 16 }}>{showPassword ? '👁️‍🗨️' : '👁️'}</Text>
+              </TouchableOpacity>
             </View>
           </View>
 
@@ -153,18 +160,33 @@ export default function LoginScreen({ navigation }) {
           {/* Google Signin */}
           <View style={{ flexDirection: 'row', alignItems: 'center', marginVertical: 20 }}>
             <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
-            <Text style={{ marginHorizontal: 10, color: colors.textTertiary, fontSize: 12 }}>OR</Text>
+            <Text style={{ marginHorizontal: 10, color: colors.textTertiary, fontSize: 12, fontWeight: '600' }}>OR</Text>
             <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
           </View>
 
           <TouchableOpacity
-            style={[styles.submitBtn, { backgroundColor: '#fff', borderColor: '#ddd', borderWidth: 1, flexDirection: 'row' }]}
+            style={[
+              styles.submitBtn, 
+              { 
+                backgroundColor: colors.surfaceAlt, 
+                borderColor: colors.border, 
+                borderWidth: 1, 
+                flexDirection: 'row',
+                shadowColor: '#000',
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.1,
+                shadowRadius: 4,
+                elevation: 2
+              }
+            ]}
             onPress={handleGoogleLogin}
             disabled={loading}
             activeOpacity={0.8}
           >
-            <Text style={{ fontSize: 18, marginRight: 8 }}>G</Text>
-            <Text style={{ color: '#555', fontWeight: 'bold' }}>Sign in with Google</Text>
+            <View style={{ backgroundColor: '#fff', borderRadius: 12, width: 24, height: 24, justifyContent: 'center', alignItems: 'center', marginRight: 12 }}>
+              <Text style={{ fontSize: 16, fontWeight: '800', color: '#4285F4' }}>G</Text>
+            </View>
+            <Text style={{ color: colors.textPrimary, fontWeight: '600', fontSize: 16 }}>Continue with Google</Text>
           </TouchableOpacity>
         </View>
 
