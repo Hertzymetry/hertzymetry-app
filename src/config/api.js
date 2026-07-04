@@ -20,6 +20,7 @@ export const WS_BASE_URL = __DEV__
 export const ENDPOINTS = {
   LOGIN: '/api/auth/login',
   SIGNUP: '/api/auth/signup',
+  GOOGLE_LOGIN: '/api/auth/google',
   ME: '/api/auth/me',
   VIBRATE: '/api/vibrate',
   ALERT: '/api/alert',

@@ -43,6 +43,22 @@ export function AuthProvider({ children }) {
     return data;
   }, []);
 
+  const googleLogin = useCallback(async (idToken) => {
+    const res = await fetch(`${API_BASE_URL}${ENDPOINTS.GOOGLE_LOGIN}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idToken }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Google login failed');
+
+    await AsyncStorage.setItem('token', data.token);
+    await AsyncStorage.setItem('user', JSON.stringify(data.user));
+    setToken(data.token);
+    setUser(data.user);
+    return data;
+  }, []);
+
   const signup = useCallback(async (name, email, password) => {
     const res = await fetch(`${API_BASE_URL}${ENDPOINTS.SIGNUP}`, {
       method: 'POST',
@@ -69,7 +85,7 @@ export function AuthProvider({ children }) {
   const isAuthenticated = !!token;
 
   return (
-    <AuthContext.Provider value={{ token, user, loading, isAuthenticated, login, signup, logout }}>
+    <AuthContext.Provider value={{ token, user, loading, isAuthenticated, login, signup, googleLogin, logout }}>
       {children}
     </AuthContext.Provider>
   );
