@@ -12,7 +12,20 @@
           "package_name": "com.hertzymetry.app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "888761255935-4r6hf6n9o496m62tc05kvrqqq8dk9ac8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.hertzymetry.app",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
+          }
+        },
+        {
+          "client_id": "888761255935-qehj95eltmhk5brq1kejsvbbulgcupjn.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyDnTsjrKJlHiD-6FoaVjUuLU3Aoe5ZoWDw"

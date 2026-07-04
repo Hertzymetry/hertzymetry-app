@@ -8,7 +8,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { styles } from './SignupScreen.styles';
 
-import { GOOGLE_CLIENT_ID } from '@env';
+import { GOOGLE_CLIENT_ID, ANDROID_CLIENT_ID } from '@env';
 
 export default function SignupScreen({ navigation }) {
   const { colors } = useTheme();
@@ -24,6 +24,7 @@ export default function SignupScreen({ navigation }) {
   useEffect(() => {
     GoogleSignin.configure({
       webClientId: GOOGLE_CLIENT_ID,
+      androidClientId: ANDROID_CLIENT_ID,
       offlineAccess: false,
     });
   }, []);
