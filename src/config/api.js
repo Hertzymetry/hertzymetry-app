@@ -9,12 +9,12 @@ import { Platform } from 'react-native';
 const DEV_HOST = '192.168.31.68';
 
 // Change this to your production server URL when deploying
-const API_HOST = __DEV__ ? `http://${DEV_HOST}:3000` : 'http://localhost:3000';
+const API_HOST = __DEV__ ? `http://${DEV_HOST}:3000` : 'https://hertzymetry-web.onrender.com';
 
 export const API_BASE_URL = API_HOST;
 export const WS_BASE_URL = __DEV__
   ? `ws://${DEV_HOST}:3000`
-  : 'ws://localhost:3000';
+  : 'wss://hertzymetry-web.onrender.com';
 
 // API Endpoints (same as web)
 export const ENDPOINTS = {
