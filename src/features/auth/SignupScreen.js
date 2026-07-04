@@ -34,17 +34,19 @@ export default function SignupScreen({ navigation }) {
     setLoading(true);
     try {
       await GoogleSignin.hasPlayServices();
-      const userInfo = await GoogleSignin.signIn();
-      await googleLogin(userInfo.idToken);
-    } catch (error) {
-      if (error.code === statusCodes.SIGN_IN_CANCELLED) {
+      const response = await GoogleSignin.signIn();
+      if (response.type === 'success') {
+        await googleLogin(response.data.idToken);
+      } else if (response.type === 'cancelled') {
         // user cancelled the login flow
-      } else if (error.code === statusCodes.IN_PROGRESS) {
-        // operation (e.g. sign in) is in progress already
-      } else if (error.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
+      } else {
+        setError('Google Sign-In failed or was cancelled.');
+      }
+    } catch (error) {
+      if (error.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
         setError('Google Play Services not available or outdated');
       } else {
-        setError(error.message);
+        setError(error.message || 'An error occurred during Google Sign-In');
       }
     } finally {
       setLoading(false);
