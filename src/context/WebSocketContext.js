@@ -11,7 +11,7 @@ const THROTTLE_MS = 66; // ~15fps chart updates
 const WebSocketContext = createContext();
 
 export function WebSocketProvider({ children }) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, token: authToken } = useAuth();
   const { activeDevice } = useDevices();
   
   const [dataStream, setDataStream] = useState([]);
@@ -86,14 +86,17 @@ export function WebSocketProvider({ children }) {
 
         if (enabled) {
           console.log('FCM Authorization status:', authStatus);
-          const token = await messaging().getToken();
-          console.log('FCM Token:', token);
+          const fcmToken = await messaging().getToken();
+          console.log('FCM Token:', fcmToken);
           
           // Send to backend
           fetch(`${API_BASE_URL}/api/fcm-token`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ token })
+            headers: { 
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${authToken}`
+            },
+            body: JSON.stringify({ token: fcmToken })
           }).catch(console.error);
         }
       } catch (err) {
