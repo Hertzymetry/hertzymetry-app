@@ -6,97 +6,97 @@ import { useWebSocket } from '../../context/WebSocketContext';
 import Card from '../../components/shared/Card';
 import { styles } from './AlertsScreen.styles';
 
-export default function AlertsScreen() {
-  const { colors } = useTheme();
-  const { anomalyLogs } = useWebSocket();
-
-  const userJson = null; // Will be loaded from AsyncStorage
-  const [operatorInitials, setOperatorInitials] = useState('SZ');
-  const [filter, setFilter] = useState('ALL');
-  const [alerts, setAlerts] = useState([]);
-
-  useEffect(() => {
-    (async () => {
-      const userStr = await AsyncStorage.getItem('user');
-      if (userStr) {
-        const u = JSON.parse(userStr);
-        if (u.name) setOperatorInitials(u.name.split(' ').map((n) => n[0]).join('').toUpperCase());
+  import { useAuth } from '../../context/AuthContext';
+  import { API_BASE_URL } from '../../config/api';
+  
+  export default function AlertsScreen() {
+    const { colors } = useTheme();
+    const { anomalyLogs } = useWebSocket();
+    const { token, user } = useAuth();
+  
+    const [operatorInitials, setOperatorInitials] = useState('SZ');
+    const [filter, setFilter] = useState('ALL');
+    const [alerts, setAlerts] = useState([]);
+  
+    useEffect(() => {
+      if (user && user.name) {
+        setOperatorInitials(user.name.split(' ').map((n) => n[0]).join('').toUpperCase());
       }
-    })();
-  }, []);
-
-  useEffect(() => {
-    (async () => {
-      const cached = await AsyncStorage.getItem('incident_logs');
-      if (cached) {
-        setAlerts(JSON.parse(cached));
-      } else {
-        const staticAlerts = [
-          { id: 1, time: '18:42:15', deviceId: 'heavy_motor_001', status: 'Anomalous', severity: 'HIGH', message: 'Vibration amplitude crossed 2.5 mm/s tolerance', resolution: null },
-          { id: 2, time: '16:10:48', deviceId: 'pump_control_002', status: 'Predicted Failure', severity: 'CRITICAL', message: 'Anomaly score > 94% on bearing temperature index', resolution: { user: 'JD', time: '16:15:30', status: 'Acknowledged' } },
-          { id: 3, time: '14:22:04', deviceId: 'heavy_motor_001', status: 'Anomalous', severity: 'MEDIUM', message: 'Spike registered on Axis-Z acceleration', resolution: null },
-          { id: 4, time: '11:05:33', deviceId: 'temp_node_003', status: 'Healthy / Normal', severity: 'INFO', message: 'Node online - initial system handshake established', resolution: { user: 'SYS', time: '11:05:33', status: 'Auto-Resolved' } },
-        ];
-        setAlerts(staticAlerts);
-        await AsyncStorage.setItem('incident_logs', JSON.stringify(staticAlerts));
+    }, [user]);
+  
+    const fetchAlerts = async () => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/alert`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        if (response.ok) {
+          const data = await response.json();
+          // Map DB alerts to UI format
+          const mapped = data.map(dbAlert => ({
+            id: dbAlert._id,
+            time: new Date(dbAlert.timestamp).toLocaleTimeString('en-US', { hour12: false }),
+            deviceId: dbAlert.deviceId,
+            status: dbAlert.status,
+            severity: dbAlert.severity >= 100 ? 'CRITICAL' : dbAlert.severity >= 50 ? 'HIGH' : dbAlert.severity > 0 ? 'MEDIUM' : 'INFO',
+            message: `Severity: ${dbAlert.severity}%. System detected abnormal telemetry.`,
+            resolution: null
+          }));
+          setAlerts(mapped);
+        }
+      } catch (e) {
+        console.error("Failed to fetch alerts:", e);
       }
-    })();
-  }, []);
-
-  // Merge live anomaly logs
-  useEffect(() => {
-    if (anomalyLogs.length === 0) return;
-    setAlerts((prev) => {
-      const newItems = anomalyLogs.filter((log) =>
-        !prev.some((item) => item.time === log.time && item.deviceId === log.deviceId)
-      ).map((log, index) => ({
-        id: `live_${log.time}_${index}`,
-        time: log.time,
-        deviceId: log.deviceId,
-        status: log.status,
-        severity: log.status === 'Predicted Failure' ? 'CRITICAL' : 'HIGH',
-        message: 'Live telemetry anomaly: limit breach on motor node.',
-        resolution: null,
-      }));
-      if (newItems.length > 0) {
-        const updated = [...newItems, ...prev];
-        AsyncStorage.setItem('incident_logs', JSON.stringify(updated));
-        return updated;
-      }
-      return prev;
-    });
-  }, [anomalyLogs]);
-
-  const handleAcknowledge = (id, type) => {
-    const timeString = new Date().toLocaleTimeString('en-US', { hour12: false });
-    const updated = alerts.map((alert) => {
-      if (alert.id === id) {
-        return { ...alert, resolution: { user: operatorInitials, time: timeString, status: type } };
-      }
-      return alert;
-    });
-    setAlerts(updated);
-    AsyncStorage.setItem('incident_logs', JSON.stringify(updated));
-  };
-
-  const handleRemove = (id) => {
-    const updated = alerts.filter((alert) => alert.id !== id);
-    setAlerts(updated);
-    AsyncStorage.setItem('incident_logs', JSON.stringify(updated));
-  };
-
-  const handleForceRefresh = async () => {
-    await AsyncStorage.removeItem('incident_logs');
-    // Reload defaults
-    const staticAlerts = [
-      { id: 1, time: '18:42:15', deviceId: 'heavy_motor_001', status: 'Anomalous', severity: 'HIGH', message: 'Vibration amplitude crossed 2.5 mm/s tolerance', resolution: null },
-      { id: 2, time: '16:10:48', deviceId: 'pump_control_002', status: 'Predicted Failure', severity: 'CRITICAL', message: 'Anomaly score > 94%', resolution: { user: 'JD', time: '16:15:30', status: 'Acknowledged' } },
-      { id: 3, time: '14:22:04', deviceId: 'heavy_motor_001', status: 'Anomalous', severity: 'MEDIUM', message: 'Spike on Axis-Z', resolution: null },
-      { id: 4, time: '11:05:33', deviceId: 'temp_node_003', status: 'Healthy / Normal', severity: 'INFO', message: 'Node online', resolution: { user: 'SYS', time: '11:05:33', status: 'Auto-Resolved' } },
-    ];
-    setAlerts(staticAlerts);
-    await AsyncStorage.setItem('incident_logs', JSON.stringify(staticAlerts));
-  };
+    };
+  
+    useEffect(() => {
+      fetchAlerts();
+    }, [token]);
+  
+    // Merge live anomaly logs (from WebSocket)
+    useEffect(() => {
+      if (anomalyLogs.length === 0) return;
+      setAlerts((prev) => {
+        const newItems = anomalyLogs.filter((log) =>
+          !prev.some((item) => item.time === log.time && item.deviceId === log.deviceId)
+        ).map((log, index) => ({
+          id: `live_${log.time}_${index}`,
+          time: log.time,
+          deviceId: log.deviceId,
+          status: log.status,
+          severity: log.status.includes('Failure') ? 'CRITICAL' : 'HIGH',
+          message: `Severity: ${log.anomalyScore}%. Live telemetry anomaly detected.`,
+          resolution: null,
+        }));
+        if (newItems.length > 0) {
+          return [...newItems, ...prev];
+        }
+        return prev;
+      });
+    }, [anomalyLogs]);
+  
+    const handleAcknowledge = (id, type) => {
+      // In a full implementation, this would hit a PUT /api/alerts/:id/resolve endpoint
+      const timeString = new Date().toLocaleTimeString('en-US', { hour12: false });
+      const updated = alerts.map((alert) => {
+        if (alert.id === id) {
+          return { ...alert, resolution: { user: operatorInitials, time: timeString, status: type } };
+        }
+        return alert;
+      });
+      setAlerts(updated);
+    };
+  
+    const handleRemove = (id) => {
+      // In a full implementation, this would hit a DELETE /api/alerts/:id endpoint
+      const updated = alerts.filter((alert) => alert.id !== id);
+      setAlerts(updated);
+    };
+  
+    const handleForceRefresh = () => {
+      fetchAlerts();
+    };
 
   const filteredAlerts = alerts.filter((a) => {
     if (filter === 'ALL') return true;

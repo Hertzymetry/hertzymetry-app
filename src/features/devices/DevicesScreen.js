@@ -163,15 +163,15 @@ export default function DevicesScreen({ navigation }) {
                 <View style={styles.deviceGrid}>
                   <View style={styles.deviceField}>
                     <Text style={[styles.fieldLabel, { color: colors.textTertiary }]}>IP Address</Text>
-                    <Text style={[styles.fieldValue, { color: colors.textPrimary }]}>DHCP / Auto</Text>
+                    <Text style={[styles.fieldValue, { color: colors.textPrimary }]}>{device.ipAddress || 'Unknown'}</Text>
                   </View>
                   <View style={styles.deviceField}>
                     <Text style={[styles.fieldLabel, { color: colors.textTertiary }]}>Signal Strength</Text>
-                    <Text style={[styles.fieldValue, { color: colors.textPrimary }]}>📶 Excellent</Text>
+                    <Text style={[styles.fieldValue, { color: colors.textPrimary }]}>{device.signalStrength ? `${device.signalStrength} dBm` : 'Unknown'}</Text>
                   </View>
                   <View style={styles.deviceField}>
                     <Text style={[styles.fieldLabel, { color: colors.textTertiary }]}>Sampling Rate</Text>
-                    <Text style={[styles.fieldValue, { color: colors.textPrimary }]}>10 Hz</Text>
+                    <Text style={[styles.fieldValue, { color: colors.textPrimary }]}>{device.samplingRate ? `${device.samplingRate} Hz` : 'Unknown'}</Text>
                   </View>
                   <View style={styles.deviceField}>
                     <Text style={[styles.fieldLabel, { color: colors.textTertiary }]}>Last Seen</Text>
@@ -214,10 +214,10 @@ export default function DevicesScreen({ navigation }) {
             <View style={styles.modalBody}>
               <View style={[styles.modalStats, { backgroundColor: colors.surfaceAlt, borderColor: colors.borderLight }]}>
                 {selectedDevice && [
-                  { label: 'Firmware Channel', val: selectedDevice.wifiChan },
-                  { label: 'Heap Memory', val: selectedDevice.ram },
-                  { label: 'Local Core Uptime', val: selectedDevice.uptime },
-                  { label: 'MCU Temperature', val: selectedDevice.temp },
+                  { label: 'IP Address', val: selectedDevice.ipAddress || 'N/A' },
+                  { label: 'Heap Memory', val: selectedDevice.ramUsage ? `${selectedDevice.ramUsage} KB` : 'N/A' },
+                  { label: 'Local Core Uptime', val: selectedDevice.uptime ? `${selectedDevice.uptime} mins` : 'N/A' },
+                  { label: 'MCU Temperature', val: selectedDevice.mcuTemp ? `${selectedDevice.mcuTemp} °C` : 'N/A' },
                 ].map((item, idx) => (
                   <View key={idx} style={[styles.modalStatItem, { borderBottomColor: colors.borderLight }]}>
                     <Text style={[styles.modalStatLabel, { color: colors.textTertiary }]}>{item.label}</Text>
