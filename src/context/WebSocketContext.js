@@ -105,6 +105,23 @@ export function WebSocketProvider({ children }) {
     };
     registerFCM();
 
+    // Foreground push notification handler (only when authenticated)
+    const unsubscribeFCM = messaging().onMessage(async remoteMessage => {
+      if (remoteMessage.data?.type === 'CRITICAL_ALERT') {
+        Alert.alert(
+          remoteMessage.notification?.title || '🚨 CRITICAL ANOMALY',
+          remoteMessage.notification?.body || 'Machine failure predicted!',
+          [{ text: 'Acknowledge', style: 'destructive' }]
+        );
+      } else if (remoteMessage.data?.type === 'INVITATION') {
+        Alert.alert(
+          remoteMessage.notification?.title || 'New Invitation',
+          remoteMessage.notification?.body || 'You have been invited to a team.',
+          [{ text: 'OK' }]
+        );
+      }
+    });
+
     let ws;
     let isClosedDeliberately = false;
 
@@ -198,6 +215,7 @@ export function WebSocketProvider({ children }) {
       isClosedDeliberately = true;
       if (wsRef.current) wsRef.current.close();
       if (reconnectTimeoutRef.current) clearTimeout(reconnectTimeoutRef.current);
+      unsubscribeFCM();
     };
   }, [isAuthenticated, addToast]);
 
