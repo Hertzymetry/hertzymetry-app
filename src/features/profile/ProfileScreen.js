@@ -1,82 +1,211 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Modal, TextInput, StyleSheet, Alert } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import React, { useState, useEffect, useCallback } from 'react';
+import { View, Text, ScrollView, TouchableOpacity, Modal, TextInput, Alert, RefreshControl } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { useWebSocket } from '../../context/WebSocketContext';
+import { API_BASE_URL } from '../../config/api';
 import Card from '../../components/shared/Card';
 import { styles } from './ProfileScreen.styles';
 
 export default function ProfileScreen() {
   const { colors } = useTheme();
-  const { user, logout } = useAuth();
+  const { user, token: authToken, logout } = useAuth();
   const { addToast } = useWebSocket();
 
   const [users, setUsers] = useState([]);
+  const [invitations, setInvitations] = useState([]);
+  const [refreshing, setRefreshing] = useState(false);
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [newName, setNewName] = useState('');
   const [newEmail, setNewEmail] = useState('');
-  const [newRole, setNewRole] = useState('Operator');
+  const [newRole, setNewRole] = useState('operator');
   const [inviteError, setInviteError] = useState('');
 
-  const userObj = user || { name: 'User', email: 'user@hertzymetry.com' };
+  const userObj = user || { name: 'User', email: 'user@hertzymetry.com', role: 'viewer' };
   const initials = userObj.name ? userObj.name.split(' ').map((n) => n[0]).join('').toUpperCase() : 'U';
 
-  useEffect(() => {
-    (async () => {
-      const cached = await AsyncStorage.getItem('rbac_users');
-      if (cached) {
-        setUsers(JSON.parse(cached));
-      } else {
-        const defaults = [
-          { email: 'saiyyadzaki@hertzymetry.com', name: 'Saiyyad Zaki', role: 'Admin', status: 'Active' },
-          { email: 'janedoe@hertzymetry.com', name: 'Jane Doe', role: 'Operator', status: 'Active' },
-          { email: 'mikemiller@hertzymetry.com', name: 'Mike Miller', role: 'Viewer', status: 'Active' },
-          { email: 'davedavis@hertzymetry.com', name: 'Dave Davis', role: 'Viewer', status: 'Pending' },
-        ];
-        setUsers(defaults);
-        await AsyncStorage.setItem('rbac_users', JSON.stringify(defaults));
-      }
-    })();
-  }, []);
+  const roleLabelMap = { admin: 'Admin', operator: 'Operator', viewer: 'Viewer' };
+  const roleDisplay = roleLabelMap[userObj.role] || userObj.role || 'Viewer';
 
-  const handleInviteSubmit = () => {
+  // Fetch all users from backend
+  const fetchUsers = useCallback(async () => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/auth/users`, {
+        headers: { 'Authorization': `Bearer ${authToken}` }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setUsers(data.map(u => ({ ...u, status: 'Active' })));
+      }
+    } catch (e) {
+      console.error('Failed to fetch users:', e);
+    }
+  }, [authToken]);
+
+  // Fetch pending invitations for the current user
+  const fetchInvitations = useCallback(async () => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/invitations`, {
+        headers: { 'Authorization': `Bearer ${authToken}` }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setInvitations(data);
+      }
+    } catch (e) {
+      console.error('Failed to fetch invitations:', e);
+    }
+  }, [authToken]);
+
+  useEffect(() => {
+    if (authToken) {
+      fetchUsers();
+      fetchInvitations();
+    }
+  }, [authToken, fetchUsers, fetchInvitations]);
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await Promise.all([fetchUsers(), fetchInvitations()]);
+    setRefreshing(false);
+  };
+
+  // Accept a pending invitation
+  const handleAcceptInvite = async (inviteId) => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/invitations/${inviteId}/accept`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${authToken}` }
+      });
+      if (res.ok) {
+        addToast('Invitation Accepted', 'Your role has been updated. Please re-login to apply.', 'success');
+        setInvitations(invitations.filter(i => i._id !== inviteId));
+        // Force re-login to get new JWT with updated role
+        setTimeout(() => {
+          Alert.alert('Role Updated', 'Please log in again to apply your new role.', [
+            { text: 'OK', onPress: logout }
+          ]);
+        }, 1500);
+      } else {
+        const data = await res.json();
+        Alert.alert('Error', data.error || 'Failed to accept invitation');
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  // Send invitation via backend API
+  const handleInviteSubmit = async () => {
     setInviteError('');
     if (!newName || !newEmail) {
       setInviteError('Please fill in all credentials.');
       return;
     }
-    if (users.some((u) => u.email.toLowerCase() === newEmail.toLowerCase())) {
-      setInviteError('Operator with this email already exists.');
-      return;
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/invitations/invite`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${authToken}`
+        },
+        body: JSON.stringify({ email: newEmail.toLowerCase(), role: newRole })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setInviteError(data.error || 'Failed to send invitation.');
+        return;
+      }
+
+      addToast('Operator Invited', `Invitation dispatched to ${newEmail}. Role: ${roleLabelMap[newRole] || newRole}.`, 'success');
+      setNewName('');
+      setNewEmail('');
+      setNewRole('operator');
+      setShowInviteModal(false);
+      fetchUsers();
+    } catch (e) {
+      setInviteError('Network error. Failed to send invite.');
     }
-    const newUser = { email: newEmail.toLowerCase(), name: newName, role: newRole, status: 'Pending' };
-    const updated = [...users, newUser];
-    setUsers(updated);
-    AsyncStorage.setItem('rbac_users', JSON.stringify(updated));
-    addToast('Operator Invited', `Invitation dispatched to ${newEmail}. Role: ${newRole}.`, 'success');
-    setNewName('');
-    setNewEmail('');
-    setNewRole('Operator');
-    setShowInviteModal(false);
   };
 
-  const handleDeleteUser = (email) => {
+  // Delete user via backend API
+  const handleDeleteUser = async (userId, email) => {
     if (email === userObj.email) {
       Alert.alert('Blocked', 'You cannot delete your own admin account.');
       return;
     }
-    const updated = users.filter((u) => u.email !== email);
-    setUsers(updated);
-    AsyncStorage.setItem('rbac_users', JSON.stringify(updated));
-    addToast('Access Revoked', `Authorization key for ${email} disabled.`, 'info');
+    if (userObj.role !== 'admin') {
+      Alert.alert('Blocked', 'Only admins can remove users.');
+      return;
+    }
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/auth/users/${userId}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${authToken}` }
+      });
+      if (res.ok) {
+        setUsers(users.filter(u => u._id !== userId));
+        addToast('Access Revoked', `Authorization key for ${email} disabled.`, 'info');
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  // Change user role via backend API
+  const handleRoleChange = async (userId, newRoleStr) => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/auth/users/${userId}/role`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${authToken}`
+        },
+        body: JSON.stringify({ role: newRoleStr })
+      });
+      if (res.ok) {
+        setUsers(users.map(u => u._id === userId ? { ...u, role: newRoleStr } : u));
+        addToast('Role Updated', `User role changed to ${roleLabelMap[newRoleStr] || newRoleStr}.`, 'success');
+      }
+    } catch (e) {
+      console.error(e);
+    }
   };
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+      >
         <Text style={[styles.pageTitle, { color: colors.textPrimary }]}>User Account & Permissions</Text>
         <Text style={[styles.pageSubtitle, { color: colors.textSecondary }]}>Manage credentials, roles, and authorization keys.</Text>
+
+        {/* Pending Invitation Banner */}
+        {invitations.length > 0 && (
+          <Card>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <View style={{ flex: 1, marginRight: 12 }}>
+                <Text style={[styles.profileName, { color: colors.primaryText, fontSize: 13 }]}>📩 Pending Invitation</Text>
+                <Text style={[{ color: colors.textSecondary, fontSize: 11, marginTop: 4 }]}>
+                  {invitations[0].invitedBy?.name || 'An admin'} invited you as{' '}
+                  <Text style={{ fontWeight: '800', textTransform: 'uppercase' }}>{roleLabelMap[invitations[0].role] || invitations[0].role}</Text>
+                </Text>
+              </View>
+              <TouchableOpacity
+                onPress={() => handleAcceptInvite(invitations[0]._id)}
+                style={[styles.inviteBtn, { backgroundColor: colors.primary }]}
+              >
+                <Text style={styles.inviteBtnText}>Accept</Text>
+              </TouchableOpacity>
+            </View>
+          </Card>
+        )}
 
         {/* Profile Card */}
         <Card>
@@ -87,7 +216,7 @@ export default function ProfileScreen() {
             <View style={{ flex: 1 }}>
               <Text style={[styles.profileName, { color: colors.textPrimary }]}>{userObj.name}</Text>
               <View style={[styles.roleBadge, { backgroundColor: colors.primaryLight, borderColor: colors.primaryBorder }]}>
-                <Text style={[styles.roleText, { color: colors.primaryText }]}>🛡️ System Administrator</Text>
+                <Text style={[styles.roleText, { color: colors.primaryText }]}>🛡️ {roleDisplay}</Text>
               </View>
             </View>
           </View>
@@ -97,8 +226,7 @@ export default function ProfileScreen() {
           {[
             { icon: '👤', label: 'Full Name', value: userObj.name },
             { icon: '📧', label: 'Email Address', value: userObj.email },
-            { icon: '🔐', label: 'Security Clearance', value: 'Admin (Level 4)' },
-            { icon: '📅', label: 'Account Created', value: '2026-06-19' },
+            { icon: '🔐', label: 'Role / Clearance', value: roleDisplay },
           ].map((item, idx) => (
             <View key={idx} style={styles.profileField}>
               <Text style={[styles.profileFieldLabel, { color: colors.textTertiary }]}>{item.icon} {item.label}</Text>
@@ -124,45 +252,39 @@ export default function ProfileScreen() {
           </TouchableOpacity>
         </Card>
 
-        {/* User Directory */}
-        <Card noPadding>
-          <View style={[styles.directoryHeader, { borderBottomColor: colors.borderLight }]}>
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>USER DIRECTORY & RBAC</Text>
-              <Text style={[styles.sectionSubtitle, { color: colors.textTertiary }]}>Control clearances and operator profiles.</Text>
-            </View>
-            <TouchableOpacity onPress={() => setShowInviteModal(true)} style={[styles.inviteBtn, { backgroundColor: colors.primary }]}>
-              <Text style={styles.inviteBtnText}>➕ Invite</Text>
-            </TouchableOpacity>
-          </View>
-
-          {users.map((u) => (
-            <View key={u.email} style={[styles.userRow, { borderBottomColor: colors.borderLight }]}>
-              <View style={{ flex: 1, gap: 4 }}>
-                <View style={styles.userRowTop}>
-                  <Text style={[styles.userName, { color: colors.textPrimary }]}>{u.name}</Text>
-                  <Text style={[styles.userRole, { color: colors.primaryText }]}>{u.role}</Text>
-                </View>
-                <View style={styles.userRowBottom}>
-                  <Text style={[styles.userEmail, { color: colors.textTertiary }]}>{u.email}</Text>
-                  <View style={[
-                    styles.userStatusBadge,
-                    u.status === 'Active'
-                      ? { backgroundColor: colors.successLight, borderColor: colors.successBorder }
-                      : { backgroundColor: colors.warningLight, borderColor: colors.warningBorder },
-                  ]}>
-                    <Text style={[styles.userStatusText, { color: u.status === 'Active' ? colors.successText : colors.warningText }]}>
-                      {u.status}
-                    </Text>
-                  </View>
-                </View>
+        {/* User Directory - Only show for admins */}
+        {userObj.role === 'admin' && (
+          <Card noPadding>
+            <View style={[styles.directoryHeader, { borderBottomColor: colors.borderLight }]}>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>USER DIRECTORY & RBAC</Text>
+                <Text style={[styles.sectionSubtitle, { color: colors.textTertiary }]}>Control clearances and operator profiles.</Text>
               </View>
-              <TouchableOpacity onPress={() => handleDeleteUser(u.email)} style={styles.deleteUserBtn}>
-                <Text style={{ color: colors.textTertiary, fontSize: 18 }}>🗑</Text>
+              <TouchableOpacity onPress={() => setShowInviteModal(true)} style={[styles.inviteBtn, { backgroundColor: colors.primary }]}>
+                <Text style={styles.inviteBtnText}>➕ Invite</Text>
               </TouchableOpacity>
             </View>
-          ))}
-        </Card>
+
+            {users.map((u) => (
+              <View key={u._id || u.email} style={[styles.userRow, { borderBottomColor: colors.borderLight }]}>
+                <View style={{ flex: 1, gap: 4 }}>
+                  <View style={styles.userRowTop}>
+                    <Text style={[styles.userName, { color: colors.textPrimary }]}>{u.name}</Text>
+                    <Text style={[styles.userRole, { color: colors.primaryText }]}>{roleLabelMap[u.role] || u.role}</Text>
+                  </View>
+                  <View style={styles.userRowBottom}>
+                    <Text style={[styles.userEmail, { color: colors.textTertiary }]}>{u.email}</Text>
+                  </View>
+                </View>
+                {u.email !== userObj.email && (
+                  <TouchableOpacity onPress={() => handleDeleteUser(u._id, u.email)} style={styles.deleteUserBtn}>
+                    <Text style={{ color: colors.textTertiary, fontSize: 18 }}>🗑</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+            ))}
+          </Card>
+        )}
       </ScrollView>
 
       {/* Invite Modal */}
@@ -205,13 +327,17 @@ export default function ProfileScreen() {
 
               <Text style={[styles.modalLabel, { color: colors.textSecondary }]}>Role</Text>
               <View style={styles.rolePickerRow}>
-                {['Admin', 'Operator', 'Viewer'].map((r) => (
+                {[
+                  { key: 'admin', label: 'Admin' },
+                  { key: 'operator', label: 'Operator' },
+                  { key: 'viewer', label: 'Viewer' }
+                ].map((r) => (
                   <TouchableOpacity
-                    key={r}
-                    onPress={() => setNewRole(r)}
-                    style={[styles.roleOption, newRole === r ? { backgroundColor: colors.primary } : { backgroundColor: colors.surfaceAlt, borderColor: colors.border, borderWidth: 1 }]}
+                    key={r.key}
+                    onPress={() => setNewRole(r.key)}
+                    style={[styles.roleOption, newRole === r.key ? { backgroundColor: colors.primary } : { backgroundColor: colors.surfaceAlt, borderColor: colors.border, borderWidth: 1 }]}
                   >
-                    <Text style={[styles.roleOptionText, { color: newRole === r ? '#fff' : colors.textSecondary }]}>{r}</Text>
+                    <Text style={[styles.roleOptionText, { color: newRole === r.key ? '#fff' : colors.textSecondary }]}>{r.label}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
@@ -231,4 +357,3 @@ export default function ProfileScreen() {
     </View>
   );
 }
-

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, ScrollView, TextInput, TouchableOpacity, Modal, Switch, Alert } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
+import { useAuth } from '../../context/AuthContext';
 import { useDevices } from '../../context/DeviceContext';
 import Card from '../../components/shared/Card';
 import StatusBadge from '../../components/shared/StatusBadge';
@@ -8,7 +9,9 @@ import { styles } from './DevicesScreen.styles';
 
 export default function DevicesScreen({ navigation }) {
   const { colors } = useTheme();
+  const { user } = useAuth();
   const { devices, loading, releaseDevice } = useDevices();
+  const isAdmin = user?.role === 'admin';
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [selectedDevice, setSelectedDevice] = useState(null);
@@ -82,12 +85,14 @@ export default function DevicesScreen({ navigation }) {
             <Text style={[styles.pageTitle, { color: colors.textPrimary }]}>Devices & Connected Nodes</Text>
             <Text style={[styles.pageSubtitle, { color: colors.textSecondary }]}>Manage and monitor hardware telemetry transmitters.</Text>
           </View>
-          <TouchableOpacity 
-            style={{ backgroundColor: colors.primary, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8 }}
-            onPress={() => navigation.navigate('AddDevice')}
-          >
-            <Text style={{ color: '#fff', fontWeight: 'bold' }}>+ Add Device</Text>
-          </TouchableOpacity>
+          {isAdmin && (
+            <TouchableOpacity 
+              style={{ backgroundColor: colors.primary, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8 }}
+              onPress={() => navigation.navigate('AddDevice')}
+            >
+              <Text style={{ color: '#fff', fontWeight: 'bold' }}>+ Add Device</Text>
+            </TouchableOpacity>
+          )}
         </View>
 
         {/* Stats Row */}
@@ -241,12 +246,14 @@ export default function DevicesScreen({ navigation }) {
             </View>
 
             <View style={[styles.modalFooter, { backgroundColor: colors.surfaceAlt, borderTopColor: colors.borderLight }]}>
-              <TouchableOpacity
-                style={[styles.modalBtnDanger, { marginRight: 'auto' }]}
-                onPress={handleRemoveDevice}
-              >
-                <Text style={styles.modalBtnDangerText}>🗑 Remove Device</Text>
-              </TouchableOpacity>
+              {isAdmin && (
+                <TouchableOpacity
+                  style={[styles.modalBtnDanger, { marginRight: 'auto' }]}
+                  onPress={handleRemoveDevice}
+                >
+                  <Text style={styles.modalBtnDangerText}>🗑 Remove Device</Text>
+                </TouchableOpacity>
+              )}
               
               <TouchableOpacity
                 style={[styles.modalBtnDanger, { opacity: isRebooting || selectedDevice?.status === 'Offline' ? 0.5 : 1 }]}
