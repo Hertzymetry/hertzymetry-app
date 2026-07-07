@@ -72,6 +72,26 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(async () => {
     try {
+      // 1. Unregister FCM Token
+      try {
+        const messaging = require('@react-native-firebase/messaging').default;
+        const fcmToken = await messaging().getToken();
+        if (fcmToken && token) {
+          await fetch(`${API_BASE_URL}/api/fcm-token`, {
+            method: 'DELETE',
+            headers: { 
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ token: fcmToken })
+          });
+          console.log('Unregistered FCM token on logout');
+        }
+      } catch (fcmError) {
+        console.error('Failed to unregister FCM token during logout:', fcmError);
+      }
+
+      // 2. Clear local storage
       await AsyncStorage.removeItem('token');
       await AsyncStorage.removeItem('user');
     } catch (e) {
@@ -80,7 +100,7 @@ export function AuthProvider({ children }) {
       setToken(null);
       setUser(null);
     }
-  }, []);
+  }, [token]);
 
   const isAuthenticated = !!token;
 
