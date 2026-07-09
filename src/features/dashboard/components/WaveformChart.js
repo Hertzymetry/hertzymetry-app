@@ -16,7 +16,7 @@ export default function WaveformChart({ dataStream, colors, isDark, lastDataTime
   useEffect(() => {
     lastDataTimeRef.current = lastDataTime;
     if (isStale) setIsStale(false);
-  }, [lastDataTime]);
+  }, [lastDataTime, isStale]);
 
   useEffect(() => {
     const interval = setInterval(() => {

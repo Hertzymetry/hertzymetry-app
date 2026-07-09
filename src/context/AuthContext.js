@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import EncryptedStorage from 'react-native-encrypted-storage';
 import { API_BASE_URL, ENDPOINTS } from '../config/api';
 
 const AuthContext = createContext();
@@ -13,7 +14,7 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     (async () => {
       try {
-        const savedToken = await AsyncStorage.getItem('token');
+        const savedToken = await EncryptedStorage.getItem('token');
         const savedUser = await AsyncStorage.getItem('user');
         if (savedToken) {
           setToken(savedToken);
@@ -36,7 +37,7 @@ export function AuthProvider({ children }) {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Login failed');
 
-    await AsyncStorage.setItem('token', data.token);
+    await EncryptedStorage.setItem('token', data.token);
     await AsyncStorage.setItem('user', JSON.stringify(data.user));
     setToken(data.token);
     setUser(data.user);
@@ -52,7 +53,7 @@ export function AuthProvider({ children }) {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Google login failed');
 
-    await AsyncStorage.setItem('token', data.token);
+    await EncryptedStorage.setItem('token', data.token);
     await AsyncStorage.setItem('user', JSON.stringify(data.user));
     setToken(data.token);
     setUser(data.user);
@@ -91,8 +92,8 @@ export function AuthProvider({ children }) {
         console.error('Failed to unregister FCM token during logout:', fcmError);
       }
 
-      // 2. Clear local storage
-      await AsyncStorage.removeItem('token');
+      // 2. Clear local/secure storage
+      await EncryptedStorage.removeItem('token');
       await AsyncStorage.removeItem('user');
     } catch (e) {
       console.error('Logout error:', e);

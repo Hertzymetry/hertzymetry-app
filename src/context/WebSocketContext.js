@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
-import { Vibration } from 'react-native';
+import { Vibration, PermissionsAndroid, Platform, Alert } from 'react-native';
 import { WS_BASE_URL, API_BASE_URL } from '../config/api';
 import { useAuth } from './AuthContext';
 import { useDevices } from './DeviceContext';
@@ -79,6 +79,16 @@ export function WebSocketProvider({ children }) {
     // FCM Permissions & Token Registration
     const registerFCM = async () => {
       try {
+        if (Platform.OS === 'android' && Platform.Version >= 33) {
+          const granted = await PermissionsAndroid.request(
+            PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS
+          );
+          if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
+            console.log('Notification permission denied by user');
+            // Still continue, but they won't get push alerts
+          }
+        }
+
         const authStatus = await messaging().requestPermission();
         const enabled =
           authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
