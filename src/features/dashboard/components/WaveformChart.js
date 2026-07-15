@@ -2,11 +2,11 @@ import React, { useMemo, useState, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, Alert } from 'react-native';
 import RNFS from 'react-native-fs';
 import RNShare from 'react-native-share';
-import { LineChart } from 'react-native-gifted-charts';
+import { LineChart, BarChart } from 'react-native-gifted-charts';
 import Card from '../../../components/shared/Card';
 import { styles, CHART_WIDTH } from '../DashboardScreen.styles';
 
-export default function WaveformChart({ dataStream, colors, isDark, lastDataTime }) {
+export default function WaveformChart({ dataStream, colors, isDark, lastDataTime, spectrum }) {
   const [tareEnabled, setTareEnabled] = useState(false);
   const [autoScale, setAutoScale] = useState(true);
   const [isStale, setIsStale] = useState(false);
@@ -38,6 +38,14 @@ export default function WaveformChart({ dataStream, colors, isDark, lastDataTime
     };
   }, [dataStream, tareEnabled]);
 
+  const spectrumData = useMemo(() => {
+    if (!spectrum || !spectrum.length) return [];
+    return spectrum.map((mag, i) => ({
+      value: mag,
+      label: i % 4 === 0 ? (i * (5 / 32)).toFixed(1) + 'Hz' : '',
+    }));
+  }, [spectrum]);
+
   const handleExportCSV = async () => {
     const headers = 'Time,X-Axis (g),Y-Axis (g),Z-Axis (g)\n';
     const rows = dataStream.map(d => `"${d.time}",${d.x},${d.y},${d.z}`).join('\n');
@@ -60,6 +68,7 @@ export default function WaveformChart({ dataStream, colors, isDark, lastDataTime
   };
 
   return (
+    <View style={{ gap: 16, marginBottom: 24 }}>
     <Card style={styles.chartCard} noPadding>
       <View style={[styles.chartHeader, { borderBottomColor: colors.borderLight }]}>
         <View style={{ flex: 1 }}>
@@ -169,5 +178,45 @@ export default function WaveformChart({ dataStream, colors, isDark, lastDataTime
         )}
       </View>
     </Card>
+
+    <Card style={styles.chartCard} noPadding>
+      <View style={[styles.chartHeader, { borderBottomColor: colors.borderLight }]}>
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.chartTitle, { color: colors.textPrimary }]}>Frequency Spectrum (FFT)</Text>
+          <Text style={[styles.chartSubtitle, { color: colors.textTertiary }]}>Real-time Z-axis spectral analysis (0 - 5Hz)</Text>
+        </View>
+      </View>
+      <View style={styles.chartArea}>
+        {spectrumData.length > 0 ? (
+          <View style={isStale ? { opacity: 0.3 } : {}}>
+            <BarChart
+              data={spectrumData}
+              width={CHART_WIDTH}
+              height={180}
+              barWidth={Math.max((CHART_WIDTH / 32) - 4, 2)}
+              spacing={2}
+              roundedTop
+              frontColor="#6366f1"
+              yAxisTextStyle={{ color: colors.chartTick, fontSize: 9, fontFamily: 'monospace' }}
+              xAxisLabelTextStyle={{ color: colors.chartTick, fontSize: 8, fontFamily: 'monospace' }}
+              xAxisColor={colors.chartGrid}
+              yAxisColor={colors.chartGrid}
+              rulesColor={colors.chartGrid}
+              hideRules={false}
+              noOfSections={4}
+              isAnimated={false}
+              disableScroll
+            />
+          </View>
+        ) : (
+          <View style={styles.chartEmpty}>
+            <Text style={[styles.chartEmptyText, { color: colors.textTertiary }]}>
+              Buffering spectrum data... (Waiting for 64 points)
+            </Text>
+          </View>
+        )}
+      </View>
+    </Card>
+    </View>
   );
 }
