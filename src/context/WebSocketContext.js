@@ -21,6 +21,8 @@ export function WebSocketProvider({ children }) {
   const [toasts, setToasts] = useState([]);
   const [lastDataTime, setLastDataTime] = useState(Date.now());
   const [latestAnomalyScore, setLatestAnomalyScore] = useState(0);
+  const [spectrums, setSpectrums] = useState({});
+  const [diagnoses, setDiagnoses] = useState({});
 
   const activeDeviceRef = useRef(activeDevice);
   const wsRef = useRef(null);
@@ -183,6 +185,20 @@ export function WebSocketProvider({ children }) {
             };
             rawBufferRef.current.push(newPoint);
 
+          } else if (msg.type === 'spectrum') {
+            const payload = msg.data;
+            setSpectrums(prev => ({
+              ...prev,
+              [payload.deviceId]: payload.bins
+            }));
+
+          } else if (msg.type === 'diagnosis') {
+            const payload = msg.data;
+            setDiagnoses(prev => ({
+              ...prev,
+              [payload.deviceId]: payload
+            }));
+
           } else if (msg.type === 'alert') {
             const payload = msg.data;
             if (payload.deviceId && payload.deviceId !== activeDeviceRef.current) return;
@@ -242,6 +258,8 @@ export function WebSocketProvider({ children }) {
         removeToast,
         lastDataTime,
         latestAnomalyScore,
+        spectrums,
+        diagnoses,
       }}
     >
       {children}

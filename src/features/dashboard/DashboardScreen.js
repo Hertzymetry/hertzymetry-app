@@ -5,12 +5,17 @@ import { useWebSocket } from '../../context/WebSocketContext';
 import HealthBanner from './components/HealthBanner';
 import HeroCards from './components/HeroCards';
 import WaveformChart from './components/WaveformChart';
+import FaultDiagnosisCard from './components/FaultDiagnosisCard';
 import AnomalyLog from './components/AnomalyLog';
 import { styles } from './DashboardScreen.styles';
+import { useDevices } from '../../context/DeviceContext';
 
 export default function DashboardScreen() {
   const { colors, isDark } = useTheme();
-  const { latestData, dataStream, anomalyLogs, isAnomalous, activeNode, lastDataTime } = useWebSocket();
+  const { latestData, dataStream, anomalyLogs, isAnomalous, lastDataTime, spectrums, diagnoses } = useWebSocket();
+  const { activeDevice } = useDevices();
+
+  const activeDiagnosis = activeDevice ? diagnoses?.[activeDevice] : null;
 
   return (
     <ScrollView
@@ -18,9 +23,18 @@ export default function DashboardScreen() {
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      <HealthBanner isAnomalous={isAnomalous} deviceId={activeNode} colors={colors} />
+      <HealthBanner isAnomalous={isAnomalous} deviceId={activeDevice} colors={colors} />
       <HeroCards latestData={latestData} dataStream={dataStream} colors={colors} />
-      <WaveformChart dataStream={dataStream} colors={colors} isDark={isDark} lastDataTime={lastDataTime} />
+      
+      <FaultDiagnosisCard diagnosis={activeDiagnosis} colors={colors} isDark={isDark} />
+
+      <WaveformChart 
+        dataStream={dataStream} 
+        colors={colors} 
+        isDark={isDark} 
+        lastDataTime={lastDataTime} 
+        spectrum={activeDevice ? spectrums[activeDevice] : []}
+      />
       <AnomalyLog logs={anomalyLogs} colors={colors} />
     </ScrollView>
   );
