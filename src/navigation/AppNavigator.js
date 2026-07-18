@@ -9,8 +9,7 @@ import { useAuth } from '../context/AuthContext';
 // Screens
 import { LoginScreen, SignupScreen } from '../features/auth';
 import { DashboardScreen } from '../features/dashboard';
-import { DevicesScreen } from '../features/devices';
-import AddDeviceScreen from '../features/devices/AddDeviceScreen';
+import { DevicesScreen, AddDeviceScreen, CalibrationScreen } from '../features/devices';
 import { AnalyticsScreen } from '../features/analytics';
 import { AlertsScreen } from '../features/alerts';
 import { ProfileScreen } from '../features/profile';
@@ -113,6 +112,7 @@ function MainStackScreen() {
     <MainStack.Navigator screenOptions={{ headerShown: false }}>
       <MainStack.Screen name="MainTabs" component={MainTabsScreen} />
       <MainStack.Screen name="AddDevice" component={AddDeviceScreen} />
+      <MainStack.Screen name="Calibration" component={CalibrationScreen} />
     </MainStack.Navigator>
   );
 }

@@ -265,6 +265,16 @@ export default function DevicesScreen({ navigation }) {
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
+                style={[styles.modalBtn, { backgroundColor: colors.primary, marginHorizontal: 8 }]}
+                onPress={() => {
+                  const id = selectedDevice.serialNumber;
+                  setSelectedDevice(null);
+                  navigation.navigate('Calibration', { deviceId: id });
+                }}
+              >
+                <Text style={[styles.modalBtnText, { color: '#fff' }]}>⚙️ Calibrate</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
                 style={[styles.modalBtn, { borderColor: colors.border }]}
                 onPress={() => setSelectedDevice(null)}
               >
