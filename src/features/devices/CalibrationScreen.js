@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
+import RNFS from 'react-native-fs';
+import Share from 'react-native-share';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { API_BASE_URL } from '../../config/api';
@@ -78,6 +80,36 @@ export default function CalibrationScreen({ route, navigation }) {
       fetchCalibrationData();
     } catch (err) {
       Alert.alert('Error', err.message || 'Failed to stop calibration.');
+    }
+  };
+
+  const handleExportCsv = async () => {
+    try {
+      Alert.alert('Exporting', 'Fetching calibration data...');
+      const res = await fetch(`${API_BASE_URL}/api/calibration/export/${deviceId}`, {
+        headers: { 
+          Authorization: `Bearer ${token}` 
+        }
+      });
+      
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || 'Failed to fetch CSV data');
+      }
+      
+      const csvData = await res.text();
+      
+      const path = `${RNFS.DocumentDirectoryPath}/calibration_data_${deviceId}.csv`;
+      await RNFS.writeFile(path, csvData, 'utf8');
+      
+      await Share.open({
+        title: 'Export Calibration Data',
+        url: `file://${path}`,
+        type: 'text/csv',
+        failOnCancel: false
+      });
+    } catch (err) {
+      Alert.alert('Export Error', err.message || 'Failed to export CSV');
     }
   };
 
@@ -167,6 +199,20 @@ export default function CalibrationScreen({ route, navigation }) {
             </View>
           </View>
         )}
+
+        <View style={[styles.baselineCard, { backgroundColor: colors.surface, borderColor: colors.border, marginTop: 10 }]}>
+          <Text style={[styles.baselineTitle, { color: colors.textPrimary }]}>Data Export</Text>
+          <Text style={[styles.description, { color: colors.textSecondary }]}>
+            Download up to 48 hours of high-frequency raw machine calibration data.
+          </Text>
+          <TouchableOpacity 
+            style={[styles.actionButton, { backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border }]} 
+            onPress={handleExportCsv}
+          >
+            <Text style={[styles.actionButtonText, { color: colors.textPrimary }]}>📥 Export CSV</Text>
+          </TouchableOpacity>
+        </View>
+
       </ScrollView>
     </View>
   );
