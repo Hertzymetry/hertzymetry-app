@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
-import api from '../../config/api'; // Or whatever api is used
+import { API_BASE_URL } from '../../config/api';
 import { styles } from './CalibrationScreen.styles';
 
 export default function CalibrationScreen({ route, navigation }) {
@@ -20,10 +20,14 @@ export default function CalibrationScreen({ route, navigation }) {
 
   const fetchCalibrationData = async () => {
     try {
-      const res = await api.get(`/calibration/report/${deviceId}`);
-      setStatus(res.data.status);
-      setStartTime(res.data.startTime);
-      setBaseline(res.data.baselineProfile);
+      const res = await fetch(`${API_BASE_URL}/api/calibration/report/${deviceId}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!res.ok) throw new Error('Failed to fetch');
+      const data = await res.json();
+      setStatus(data.status);
+      setStartTime(data.startTime);
+      setBaseline(data.baselineProfile);
     } catch (err) {
       console.log(err);
     } finally {
@@ -42,7 +46,15 @@ export default function CalibrationScreen({ route, navigation }) {
 
   const handleStart = async () => {
     try {
-      await api.post('/calibration/start', { deviceId });
+      const res = await fetch(`${API_BASE_URL}/api/calibration/start`, {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}` 
+        },
+        body: JSON.stringify({ deviceId })
+      });
+      if (!res.ok) throw new Error('Failed to start calibration');
       Alert.alert('Success', 'Calibration started');
       fetchCalibrationData();
     } catch (err) {
@@ -52,12 +64,20 @@ export default function CalibrationScreen({ route, navigation }) {
 
   const handleStop = async () => {
     try {
-      await api.post('/calibration/stop', { deviceId });
+      const res = await fetch(`${API_BASE_URL}/api/calibration/stop`, {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}` 
+        },
+        body: JSON.stringify({ deviceId })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to stop calibration.');
       Alert.alert('Success', 'Calibration completed and locked');
       fetchCalibrationData();
     } catch (err) {
-      const msg = err.response?.data?.error || 'Failed to stop calibration.';
-      Alert.alert('Error', msg);
+      Alert.alert('Error', err.message || 'Failed to stop calibration.');
     }
   };
 
