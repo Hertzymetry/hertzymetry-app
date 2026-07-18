@@ -55,8 +55,7 @@ export default function CalibrationScreen({ route, navigation }) {
       await api.post('/calibration/stop', { deviceId });
       Alert.alert('Success', 'Calibration completed and locked');
       fetchCalibrationData();
-    } catch (err) {
-      const msg = err.response?.data?.error || 'Failed to stop calibration. Did you wait 1 hour?';
+      const msg = err.response?.data?.error || 'Failed to stop calibration.';
       Alert.alert('Error', msg);
     }
   };
@@ -100,7 +99,7 @@ export default function CalibrationScreen({ route, navigation }) {
           </View>
 
           <Text style={[styles.description, { color: colors.textSecondary }]}>
-            Calibration records the normal operating vibrations of the machine for a minimum of 1 hour (max 48 hours) to create a baseline signature.
+            Calibration records the normal operating vibrations of the machine (max 48 hours) to create a baseline signature.
           </Text>
 
           {status === 'calibrating' && startTime && (
