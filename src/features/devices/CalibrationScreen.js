@@ -55,6 +55,7 @@ export default function CalibrationScreen({ route, navigation }) {
       await api.post('/calibration/stop', { deviceId });
       Alert.alert('Success', 'Calibration completed and locked');
       fetchCalibrationData();
+    } catch (err) {
       const msg = err.response?.data?.error || 'Failed to stop calibration.';
       Alert.alert('Error', msg);
     }
