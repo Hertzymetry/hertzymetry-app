@@ -97,6 +97,16 @@ export default function AnalyticsScreen() {
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
+      {/* WIP Banner */}
+      <View style={{ backgroundColor: 'rgba(14,165,233,0.1)', borderColor: 'rgba(14,165,233,0.3)', borderWidth: 1, padding: 12, borderRadius: 8, marginBottom: 16 }}>
+        <Text style={{ fontSize: 13, fontWeight: 'bold', color: isDark ? '#38bdf8' : '#0284c7', marginBottom: 4 }}>
+          [WORK IN PROGRESS] Simulated Analytics
+        </Text>
+        <Text style={{ fontSize: 11, color: isDark ? '#bae6fd' : '#0369a1' }}>
+          This module visualizes mock telemetry. Live timeseries aggregation is pending.
+        </Text>
+      </View>
+
       {/* Header */}
       <View style={styles.headerRow}>
         <View style={{ flex: 1 }}>
@@ -128,7 +138,7 @@ export default function AnalyticsScreen() {
         {kpis.map((kpi, idx) => (
           <Card key={idx} style={styles.kpiCard}>
             <View style={styles.kpiHeader}>
-              <Text style={[styles.kpiLabel, { color: colors.textTertiary }]}>{kpi.title}</Text>
+              <Text style={[styles.kpiLabel, { color: colors.textTertiary }]}>[WIP] {kpi.title}</Text>
               <View style={[styles.kpiIcon, { backgroundColor: kpi.bg, borderColor: kpi.border }]}>
                 <Text style={styles.kpiEmoji}>{kpi.emoji}</Text>
               </View>
@@ -142,7 +152,7 @@ export default function AnalyticsScreen() {
       {/* Chart */}
       <Card noPadding>
         <View style={[styles.chartHeader, { borderBottomColor: colors.borderLight }]}>
-          <Text style={[styles.chartTitle, { color: colors.textPrimary }]}>AI Anomaly Overlay & Vibration Trends</Text>
+          <Text style={[styles.chartTitle, { color: colors.textPrimary }]}>[WIP] AI Anomaly Overlay & Vibration Trends</Text>
           <Text style={[styles.chartSubtitle, { color: colors.textTertiary }]}>Vibration amplitude vs Isolation Forest anomaly score</Text>
         </View>
 

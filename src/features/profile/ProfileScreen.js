@@ -260,7 +260,7 @@ export default function ProfileScreen() {
 
         {/* Mock Notification Preferences */}
         <Card>
-          <Text style={[styles.sectionTitle, { color: colors.textPrimary, marginBottom: 12 }]}>🔔 Notification Preferences</Text>
+          <Text style={[styles.sectionTitle, { color: colors.textPrimary, marginBottom: 12 }]}>🔔 Notification Preferences [WIP]</Text>
           {[
             { label: 'Critical Anomalies (Push)', enabled: true },
             { label: 'Calibration Complete', enabled: true },
@@ -277,7 +277,7 @@ export default function ProfileScreen() {
 
         {/* Mock Activity Log */}
         <Card>
-          <Text style={[styles.sectionTitle, { color: colors.textPrimary, marginBottom: 12 }]}>⏱️ Recent Activity</Text>
+          <Text style={[styles.sectionTitle, { color: colors.textPrimary, marginBottom: 12 }]}>⏱️ Recent Activity [WIP]</Text>
           {[
             { action: 'Logged in from Mobile App', time: 'Just now' },
             { action: 'Updated ISO-10816 Class', time: '2 hours ago' },
@@ -298,7 +298,7 @@ export default function ProfileScreen() {
           <Card noPadding>
             <View style={[styles.directoryHeader, { borderBottomColor: colors.borderLight }]}>
               <View style={{ flex: 1 }}>
-                <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>USER DIRECTORY & RBAC</Text>
+                <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>[WIP] USER DIRECTORY & RBAC</Text>
                 <Text style={[styles.sectionSubtitle, { color: colors.textTertiary }]}>Control clearances and operator profiles.</Text>
               </View>
               <TouchableOpacity onPress={() => setShowInviteModal(true)} style={[styles.inviteBtn, { backgroundColor: colors.primary }]}>
@@ -313,8 +313,13 @@ export default function ProfileScreen() {
                     <Text style={[styles.userName, { color: colors.textPrimary }]}>{u.name}</Text>
                     <Text style={[styles.userRole, { color: colors.primaryText }]}>{roleLabelMap[u.role] || u.role}</Text>
                   </View>
-                  <View style={styles.userRowBottom}>
+                  <View style={[styles.userRowBottom, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]}>
                     <Text style={[styles.userEmail, { color: colors.textTertiary }]}>{u.email}</Text>
+                    <Text style={{ fontSize: 10, fontWeight: 'bold', color: (!u.lastSeenAt || (Date.now() - new Date(u.lastSeenAt).getTime()) > 120000) ? colors.textTertiary : colors.successText }}>
+                      {(!u.lastSeenAt || (Date.now() - new Date(u.lastSeenAt).getTime()) > 120000) 
+                        ? (u.lastSeenAt ? `Offline (${new Date(u.lastSeenAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})` : 'Offline') 
+                        : 'Online Now'}
+                    </Text>
                   </View>
                 </View>
                 {u.email !== userObj.email && (

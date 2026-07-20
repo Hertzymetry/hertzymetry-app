@@ -194,13 +194,13 @@ import { styles } from './AlertsScreen.styles';
                           onPress={() => handleAcknowledge(alert.id, 'Acknowledged')}
                           style={[styles.actionBtn, { backgroundColor: colors.primaryLight }]}
                         >
-                          <Text style={[styles.actionBtnText, { color: colors.primaryText }]}>Ack</Text>
+                          <Text style={[styles.actionText, { color: colors.infoText }]}>Ack [WIP]</Text>
                         </TouchableOpacity>
                         <TouchableOpacity
                           onPress={() => handleAcknowledge(alert.id, 'Resolved')}
                           style={[styles.actionBtn, { backgroundColor: colors.successLight }]}
                         >
-                          <Text style={[styles.actionBtnText, { color: colors.successText }]}>Resolve</Text>
+                          <Text style={[styles.actionText, { color: colors.successText }]}>Resolve [WIP]</Text>
                         </TouchableOpacity>
                       </>
                     )}

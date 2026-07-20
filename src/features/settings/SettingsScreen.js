@@ -96,7 +96,7 @@ export default function SettingsScreen() {
           <View style={styles.actionRight}>
             {saved && <Text style={[styles.savedText, { color: colors.successText }]}>Configuration applied!</Text>}
             <TouchableOpacity onPress={handleSave} style={[styles.saveBtn, { backgroundColor: colors.primary }]}>
-              <Text style={styles.saveBtnText}>💾 Save Settings</Text>
+              <Text style={styles.saveBtnText}>💾 Save Settings [WIP]</Text>
             </TouchableOpacity>
           </View>
         </View>
