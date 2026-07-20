@@ -10,19 +10,12 @@ export default function SettingsScreen() {
   const { addToast } = useWebSocket();
 
   const [thresholds, setThresholds] = useState({
-    xLimit: '2.0',
-    yLimit: '2.0',
-    zLimit: '2.5',
+    aiSensitivity: '3',
+    machineClass: 'Class II',
     samplingInterval: '100',
     anomalyWindow: '5',
   });
   const [saved, setSaved] = useState(false);
-
-  const getPercent = (val, max = 5.0) => {
-    const num = parseFloat(val);
-    if (isNaN(num)) return 0;
-    return Math.min(Math.max((num / max) * 100, 0), 100);
-  };
 
   const handleSave = () => {
     setSaved(true);
@@ -31,12 +24,6 @@ export default function SettingsScreen() {
   };
 
   const inputClass = { backgroundColor: colors.surfaceAlt, borderColor: colors.border, color: colors.textPrimary };
-
-  const axisFields = [
-    { key: 'xLimit', label: 'Axis X Alert Limit (g)', color: '#ef4444' },
-    { key: 'yLimit', label: 'Axis Y Alert Limit (g)', color: '#10b981' },
-    { key: 'zLimit', label: 'Axis Z Alert Limit (g)', color: '#0ea5e9' },
-  ];
 
   return (
     <ScrollView
@@ -50,35 +37,33 @@ export default function SettingsScreen() {
       </Text>
 
       <Card>
-        {/* Section 1: Vibration Thresholds */}
-        <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>⚠️ Vibration Thresholds (RMS)</Text>
+        {/* Section 1: AI Anomaly & Calibration Models */}
+        <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>⚠️ AI Anomaly \u0026 Calibration Models</Text>
 
-        {axisFields.map((field) => {
-          const percent = getPercent(thresholds[field.key]);
-          return (
-            <View key={field.key} style={styles.fieldGroup}>
-              <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>{field.label}</Text>
-              <TextInput
-                style={[styles.input, inputClass]}
-                value={thresholds[field.key]}
-                onChangeText={(val) => setThresholds((prev) => ({ ...prev, [field.key]: val }))}
-                keyboardType="numeric"
-              />
-              <View style={styles.barSection}>
-                <View style={[styles.barBg, { backgroundColor: colors.surfaceAlt }]}>
-                  <View style={[styles.barFill, { width: `${percent}%` }]}>
-                    <View style={[styles.barGradient, { backgroundColor: field.color, opacity: 0.7 }]} />
-                  </View>
-                </View>
-                <View style={styles.barLabels}>
-                  <Text style={[styles.barLabel, { color: colors.textTertiary }]}>0.0 g</Text>
-                  <Text style={[styles.barLabel, { color: colors.textTertiary }]}>{parseFloat(thresholds[field.key]) || 0} g set</Text>
-                  <Text style={[styles.barLabel, { color: colors.textTertiary }]}>5.0 g max</Text>
-                </View>
-              </View>
-            </View>
-          );
-        })}
+        <View style={styles.fieldGroup}>
+          <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>AI Sensitivity (Sigma \u03c3)</Text>
+          <TextInput
+            style={[styles.input, inputClass]}
+            value={thresholds.aiSensitivity}
+            onChangeText={(val) => setThresholds((prev) => ({ ...prev, aiSensitivity: val }))}
+            placeholder="e.g. 3"
+            placeholderTextColor={colors.textTertiary}
+            keyboardType="numeric"
+          />
+          <Text style={{ fontSize: 10, color: colors.textTertiary, marginTop: 4 }}>Controls deviation from baseline (1-5)</Text>
+        </View>
+
+        <View style={styles.fieldGroup}>
+          <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>ISO-10816 Machine Class</Text>
+          <TextInput
+            style={[styles.input, inputClass]}
+            value={thresholds.machineClass}
+            onChangeText={(val) => setThresholds((prev) => ({ ...prev, machineClass: val }))}
+            placeholder="e.g. Class II"
+            placeholderTextColor={colors.textTertiary}
+          />
+          <Text style={{ fontSize: 10, color: colors.textTertiary, marginTop: 4 }}>Sets absolute safety cutoff limits.</Text>
+        </View>
 
         {/* Section 2: Sampling */}
         <View style={[styles.divider, { borderColor: colors.borderLight }]} />

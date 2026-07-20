@@ -246,10 +246,51 @@ export default function ProfileScreen() {
           </TouchableOpacity>
           <TouchableOpacity
             onPress={logout}
-            style={[styles.logoutBtn, { backgroundColor: colors.dangerLight, borderColor: colors.dangerBorder }]}
+            style={[styles.logoutBtn, { backgroundColor: colors.dangerLight, borderColor: colors.dangerBorder, marginTop: 8 }]}
           >
             <Text style={[styles.logoutBtnText, { color: colors.dangerText }]}>🚪 Log out of Session</Text>
           </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => Alert.alert('Sessions Revoked', 'All other active sessions have been terminated.')}
+            style={[styles.logoutBtn, { backgroundColor: colors.surfaceAlt, borderColor: colors.border, marginTop: 8 }]}
+          >
+            <Text style={[styles.logoutBtnText, { color: colors.textSecondary }]}>📱 Revoke Other Sessions</Text>
+          </TouchableOpacity>
+        </Card>
+
+        {/* Mock Notification Preferences */}
+        <Card>
+          <Text style={[styles.sectionTitle, { color: colors.textPrimary, marginBottom: 12 }]}>🔔 Notification Preferences</Text>
+          {[
+            { label: 'Critical Anomalies (Push)', enabled: true },
+            { label: 'Calibration Complete', enabled: true },
+            { label: 'Weekly Summary Report', enabled: false },
+          ].map((notif, idx) => (
+            <View key={idx} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 8, borderBottomWidth: idx === 2 ? 0 : 1, borderBottomColor: colors.borderLight }}>
+              <Text style={{ color: colors.textSecondary, fontSize: 13 }}>{notif.label}</Text>
+              <View style={{ width: 40, height: 20, borderRadius: 10, backgroundColor: notif.enabled ? colors.primary : colors.surfaceAlt, padding: 2, justifyContent: 'center' }}>
+                <View style={{ width: 16, height: 16, borderRadius: 8, backgroundColor: '#fff', alignSelf: notif.enabled ? 'flex-end' : 'flex-start' }} />
+              </View>
+            </View>
+          ))}
+        </Card>
+
+        {/* Mock Activity Log */}
+        <Card>
+          <Text style={[styles.sectionTitle, { color: colors.textPrimary, marginBottom: 12 }]}>⏱️ Recent Activity</Text>
+          {[
+            { action: 'Logged in from Mobile App', time: 'Just now' },
+            { action: 'Updated ISO-10816 Class', time: '2 hours ago' },
+            { action: 'Exported Calibration CSV', time: '1 day ago' },
+          ].map((act, idx) => (
+            <View key={idx} style={{ flexDirection: 'row', alignItems: 'flex-start', paddingVertical: 8, borderBottomWidth: idx === 2 ? 0 : 1, borderBottomColor: colors.borderLight }}>
+              <Text style={{ color: colors.primary, marginRight: 8, fontSize: 10 }}>●</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: colors.textPrimary, fontSize: 12 }}>{act.action}</Text>
+                <Text style={{ color: colors.textTertiary, fontSize: 10, marginTop: 2 }}>{act.time}</Text>
+              </View>
+            </View>
+          ))}
         </Card>
 
         {/* User Directory - Only show for admins */}

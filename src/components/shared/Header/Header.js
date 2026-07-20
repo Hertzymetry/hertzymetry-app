@@ -33,20 +33,30 @@ export default function Header() {
         {/* Right: Controls */}
         <View style={styles.controlRow}>
           {/* Connection Status */}
-          <View style={[
-            styles.connectionBadge,
-            isConnected
-              ? { backgroundColor: colors.successLight, borderColor: colors.successBorder }
-              : { backgroundColor: colors.dangerLight, borderColor: colors.dangerBorder },
-          ]}>
-            <View style={[styles.connectionDot, { backgroundColor: isConnected ? colors.success : colors.danger }]} />
-            <Text style={[styles.connectionText, { color: isConnected ? colors.successText : colors.dangerText }]}>
-              {isConnected ? 'LIVE' : 'OFF'}
+          <View style={{ alignItems: 'flex-end', marginRight: 8 }}>
+            <View style={[
+              styles.connectionBadge,
+              isConnected
+                ? { backgroundColor: colors.successLight, borderColor: colors.successBorder }
+                : { backgroundColor: colors.dangerLight, borderColor: colors.dangerBorder },
+            ]}>
+              <View style={[styles.connectionDot, { backgroundColor: isConnected ? colors.success : colors.danger }]} />
+              <Text style={[styles.connectionText, { color: isConnected ? colors.successText : colors.dangerText }]}>
+                {isConnected ? 'LIVE' : 'OFF'}
+              </Text>
+            </View>
+            <Text style={{ fontSize: 8, color: colors.textTertiary, marginTop: 2, fontWeight: 'bold' }}>
+              SYNC: {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
             </Text>
           </View>
 
+          {/* Refresh Button */}
+          <TouchableOpacity onPress={() => {}} style={[styles.iconBtn, { backgroundColor: colors.surfaceAlt, marginRight: 8 }]}>
+            <Text style={styles.iconBtnText}>🔄</Text>
+          </TouchableOpacity>
+
           {/* Theme Toggle */}
-          <TouchableOpacity onPress={toggleTheme} style={[styles.iconBtn, { backgroundColor: colors.surfaceAlt }]}>
+          <TouchableOpacity onPress={toggleTheme} style={[styles.iconBtn, { backgroundColor: colors.surfaceAlt, marginRight: 8 }]}>
             <Text style={styles.iconBtnText}>{isDark ? '☀️' : '🌙'}</Text>
           </TouchableOpacity>
 

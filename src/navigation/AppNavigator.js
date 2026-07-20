@@ -13,7 +13,6 @@ import { DevicesScreen, AddDeviceScreen, CalibrationScreen } from '../features/d
 import { AnalyticsScreen } from '../features/analytics';
 import { AlertsScreen } from '../features/alerts';
 import { ProfileScreen } from '../features/profile';
-import { SettingsScreen } from '../features/settings';
 
 // Components
 import Header from '../components/shared/Header';
@@ -36,7 +35,6 @@ const TAB_ICONS = {
   Analytics: { active: '📈', inactive: '📈' },
   Alerts: { active: '🚨', inactive: '🔔' },
   Profile: { active: '👤', inactive: '👤' },
-  Settings: { active: '⚙️', inactive: '⚙️' },
 };
 
 function MainTabsScreen() {
@@ -100,7 +98,6 @@ function MainTabs() {
       <Tab.Screen name="Analytics" component={AnalyticsScreen} />
       <Tab.Screen name="Alerts" component={AlertsScreen} />
       <Tab.Screen name="Profile" component={ProfileScreen} />
-      <Tab.Screen name="Settings" component={SettingsScreen} />
     </Tab.Navigator>
   );
 }
