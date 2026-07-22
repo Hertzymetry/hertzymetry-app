@@ -5,8 +5,8 @@ import { useAuth } from './AuthContext';
 import { useDevices } from './DeviceContext';
 import messaging from '@react-native-firebase/messaging';
 
-const MAX_DATA_POINTS = 50;
-const THROTTLE_MS = 66; // ~15fps chart updates
+const MAX_DATA_POINTS = 150;
+const THROTTLE_MS = 33; // ~30fps chart updates
 
 const WebSocketContext = createContext();
 
@@ -40,7 +40,7 @@ export function WebSocketProvider({ children }) {
     rawBufferRef.current = [];
   }, [activeDevice]);
 
-  // 15fps throttle interval: flush buffered telemetry into chart state
+  // 30fps throttle interval: flush buffered telemetry into chart state
   useEffect(() => {
     const interval = setInterval(() => {
       const buffer = rawBufferRef.current;
