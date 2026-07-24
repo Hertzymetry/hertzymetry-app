@@ -6,7 +6,7 @@ import { LineChart, BarChart } from 'react-native-gifted-charts';
 import Card from '../../../components/shared/Card';
 import { styles, CHART_WIDTH } from '../DashboardScreen.styles';
 
-export default function WaveformChart({ dataStream, colors, isDark, lastDataTime, spectrum }) {
+export default function WaveformChart({ dataStream, colors, isDark, lastDataTime, spectrum, activeDevice }) {
   const [tareEnabled, setTareEnabled] = useState(false);
   const [autoScale, setAutoScale] = useState(true);
   const [isStale, setIsStale] = useState(false);
@@ -16,7 +16,11 @@ export default function WaveformChart({ dataStream, colors, isDark, lastDataTime
   useEffect(() => {
     lastDataTimeRef.current = lastDataTime;
     if (isStale) setIsStale(false);
-  }, [lastDataTime, isStale]);
+  }, [lastDataTime]);
+
+  const baseline = activeDevice?.baselineProfile || { meanRmsVelocity: 0, stdDevRmsVelocity: 2.5 };
+  const warningLimit = baseline.meanRmsVelocity + (3 * baseline.stdDevRmsVelocity);
+  const criticalLimit = baseline.meanRmsVelocity + (4.5 * baseline.stdDevRmsVelocity);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -155,6 +159,15 @@ export default function WaveformChart({ dataStream, colors, isDark, lastDataTime
               adjustToWidth
               isAnimated={false}
               animateOnDataChange={false}
+              referenceLinesConfig={{
+                strokeDashArray: [4, 4]
+              }}
+              referenceLines={[
+                { value: warningLimit, color: '#f59e0b', thickness: 1 },
+                { value: -warningLimit, color: '#f59e0b', thickness: 1 },
+                { value: criticalLimit, color: '#ef4444', thickness: 1 },
+                { value: -criticalLimit, color: '#ef4444', thickness: 1 }
+              ]}
             />
           </View>
         ) : (

@@ -1,5 +1,6 @@
 import React from 'react';
 import { ScrollView, View, Text } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
 import { useWebSocket } from '../../context/WebSocketContext';
 import HealthBanner from './components/HealthBanner';
@@ -14,6 +15,7 @@ export default function DashboardScreen() {
   const { colors, isDark } = useTheme();
   const { latestData, dataStream, anomalyLogs, isAnomalous, lastDataTime, spectrums, diagnoses } = useWebSocket();
   const { activeDevice } = useDevices();
+  const insets = useSafeAreaInsets();
 
   const activeDiagnosis = activeDevice ? diagnoses?.[activeDevice] : null;
 
@@ -34,7 +36,7 @@ export default function DashboardScreen() {
   return (
     <ScrollView
       style={[styles.container, { backgroundColor: colors.background }]}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingLeft: Math.max(insets.left, 16), paddingRight: Math.max(insets.right, 16) }]}
       showsVerticalScrollIndicator={false}
     >
       <HealthBanner isAnomalous={isAnomalous} deviceId={activeDevice} colors={colors} />
@@ -48,6 +50,7 @@ export default function DashboardScreen() {
         isDark={isDark} 
         lastDataTime={lastDataTime} 
         spectrum={activeDevice ? spectrums[activeDevice] : []}
+        activeDevice={activeDevice}
       />
       <AnomalyLog logs={anomalyLogs} colors={colors} />
     </ScrollView>

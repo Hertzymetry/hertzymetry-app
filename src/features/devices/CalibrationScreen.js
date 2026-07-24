@@ -8,8 +8,8 @@ import { API_BASE_URL } from '../../config/api';
 import { styles } from './CalibrationScreen.styles';
 
 export default function CalibrationScreen({ route, navigation }) {
-  const { deviceId } = route.params;
-  const { colors } = useTheme();
+  const { deviceId } = route.params || {};
+  const { isDark, colors } = useTheme();
   const { token } = useAuth(); // If auth is needed for manual fetch
   
   const [loading, setLoading] = useState(true);
@@ -44,7 +44,7 @@ export default function CalibrationScreen({ route, navigation }) {
       interval = setInterval(fetchCalibrationData, 60000);
     }
     return () => clearInterval(interval);
-  }, [deviceId, status]);
+  }, [deviceId, status, fetchCalibrationData]);
 
   const handleStart = async () => {
     try {

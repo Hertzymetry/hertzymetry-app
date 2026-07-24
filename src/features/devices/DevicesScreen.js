@@ -4,8 +4,10 @@ import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { useDevices } from '../../context/DeviceContext';
 import Card from '../../components/shared/Card';
-import StatusBadge from '../../components/shared/StatusBadge';
 import { styles } from './DevicesScreen.styles';
+import DevicesFilter from './components/DevicesFilter';
+import DeviceList from './components/DeviceList';
+import DeviceDetailsModal from './components/DeviceDetailsModal';
 
 export default function DevicesScreen({ navigation }) {
   const { colors, isDark } = useTheme();
@@ -138,167 +140,33 @@ export default function DevicesScreen({ navigation }) {
         </View>
 
         {/* Filters */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterScroll}>
-          <View style={styles.filterRow}>
-            {['ALL', 'ACTIVE', 'STANDBY', 'WARNING', 'OFFLINE'].map((status) => (
-              <TouchableOpacity
-                key={status}
-                onPress={() => setStatusFilter(status)}
-                style={[
-                  styles.filterChip,
-                  statusFilter === status
-                    ? { backgroundColor: colors.primary }
-                    : { backgroundColor: colors.surfaceAlt },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.filterChipText,
-                    { color: statusFilter === status ? '#fff' : colors.textSecondary },
-                  ]}
-                >
-                  {status}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </ScrollView>
+        <DevicesFilter 
+          statusFilter={statusFilter} 
+          setStatusFilter={setStatusFilter} 
+          colors={colors} 
+        />
 
         {/* Device Cards */}
-        {filteredDevices.length > 0 ? (
-          filteredDevices.map((device) => (
-            <Card key={device._id || device.serialNumber} noPadding>
-              <View style={[styles.deviceHeader, { borderBottomColor: colors.borderLight }]}>
-                <View style={{ flex: 1 }}>
-                  <View style={[styles.typeBadge, { backgroundColor: colors.primaryLight, borderColor: colors.primaryBorder }]}>
-                    <Text style={[styles.typeText, { color: colors.primaryText }]}>SENSOR NODE</Text>
-                  </View>
-                  <Text style={[styles.deviceName, { color: colors.textPrimary }]}>{device.label}</Text>
-                  <Text style={[styles.deviceMeta, { color: colors.textTertiary }]}>{device.serialNumber} • {device.location}</Text>
-                </View>
-                <StatusBadge status={device.status.charAt(0).toUpperCase() + device.status.slice(1)} size="small" />
-              </View>
-
-              <View style={styles.deviceBody}>
-                <View style={styles.deviceGrid}>
-                  <View style={styles.deviceField}>
-                    <Text style={[styles.fieldLabel, { color: colors.textTertiary }]}>IP Address</Text>
-                    <Text style={[styles.fieldValue, { color: colors.textPrimary }]}>{device.ipAddress || 'Unknown'}</Text>
-                  </View>
-                  <View style={styles.deviceField}>
-                    <Text style={[styles.fieldLabel, { color: colors.textTertiary }]}>Signal Strength</Text>
-                    <Text style={[styles.fieldValue, { color: colors.textPrimary }]}>{device.signalStrength ? `${device.signalStrength} dBm` : 'Unknown'}</Text>
-                  </View>
-                  <View style={styles.deviceField}>
-                    <Text style={[styles.fieldLabel, { color: colors.textTertiary }]}>Sampling Rate</Text>
-                    <Text style={[styles.fieldValue, { color: colors.textPrimary }]}>{device.samplingRate ? `${device.samplingRate} Hz` : 'Unknown'}</Text>
-                  </View>
-                  <View style={styles.deviceField}>
-                    <Text style={[styles.fieldLabel, { color: colors.textTertiary }]}>Last Seen</Text>
-                    <Text style={[styles.fieldValue, { color: colors.textPrimary }]}>
-                      {device.lastSeenAt ? new Date(device.lastSeenAt).toLocaleTimeString() : 'Never'}
-                    </Text>
-                  </View>
-                </View>
-              </View>
-
-              <View style={[styles.deviceFooter, { backgroundColor: colors.surfaceAlt, borderTopColor: colors.borderLight }]}>
-                <Text style={[styles.firmwareText, { color: colors.textTertiary }]}>✅ Firmware {device.firmware}</Text>
-                <TouchableOpacity onPress={() => setSelectedDevice(device)}>
-                  <Text style={[styles.diagLink, { color: colors.primaryText }]}>Diagnostics ↗</Text>
-                </TouchableOpacity>
-              </View>
-            </Card>
-          ))
-        ) : (
-          <Card>
-            <Text style={[styles.emptyText, { color: colors.textTertiary }]}>No devices found matching current filters.</Text>
-          </Card>
-        )}
+        <DeviceList 
+          filteredDevices={filteredDevices} 
+          setSelectedDevice={setSelectedDevice} 
+          colors={colors} 
+        />
       </ScrollView>
 
       {/* Diagnostics Modal */}
-      <Modal visible={!!selectedDevice} transparent animationType="fade" onRequestClose={() => setSelectedDevice(null)}>
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalBox, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            <View style={[styles.modalHeader, { backgroundColor: colors.surfaceAlt, borderBottomColor: colors.borderLight }]}>
-              <View>
-                <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>MCU Settings & Actions</Text>
-                <Text style={[styles.modalSubtitle, { color: colors.textTertiary }]}>{selectedDevice?.id}</Text>
-              </View>
-              <TouchableOpacity onPress={() => setSelectedDevice(null)}>
-                <Text style={[styles.closeBtn, { color: colors.textTertiary }]}>✕</Text>
-              </TouchableOpacity>
-            </View>
-
-            <View style={styles.modalBody}>
-              <View style={[styles.modalStats, { backgroundColor: colors.surfaceAlt, borderColor: colors.borderLight }]}>
-                {selectedDevice && [
-                  { label: 'IP Address', val: selectedDevice.ipAddress || 'N/A' },
-                  { label: 'Heap Memory', val: selectedDevice.ramUsage ? `${selectedDevice.ramUsage} KB` : 'N/A' },
-                  { label: 'Local Core Uptime', val: selectedDevice.uptime ? `${selectedDevice.uptime} mins` : 'N/A' },
-                  { label: 'MCU Temperature', val: selectedDevice.mcuTemp ? `${selectedDevice.mcuTemp} °C` : 'N/A' },
-                ].map((item, idx) => (
-                  <View key={idx} style={[styles.modalStatItem, { borderBottomColor: colors.borderLight }]}>
-                    <Text style={[styles.modalStatLabel, { color: colors.textTertiary }]}>{item.label}</Text>
-                    <Text style={[styles.modalStatValue, { color: colors.textPrimary }]}>{item.val}</Text>
-                  </View>
-                ))}
-              </View>
-
-              <View style={styles.toggleRow}>
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.toggleTitle, { color: colors.textPrimary }]}>Verbose Console Logger</Text>
-                  <Text style={[styles.toggleDesc, { color: colors.textTertiary }]}>Streams RAW stack logs to monitoring</Text>
-                </View>
-                <Switch
-                  value={verboseLogging}
-                  onValueChange={setVerboseLogging}
-                  trackColor={{ false: colors.border, true: colors.primary }}
-                  thumbColor="#fff"
-                />
-              </View>
-            </View>
-
-            <View style={[styles.modalFooter, { backgroundColor: colors.surfaceAlt, borderTopColor: colors.borderLight }]}>
-              {isAdmin && (
-                <TouchableOpacity
-                  style={[styles.modalBtnDanger, { marginRight: 'auto' }]}
-                  onPress={handleRemoveDevice}
-                >
-                  <Text style={styles.modalBtnDangerText}>🗑 Remove Device</Text>
-                </TouchableOpacity>
-              )}
-              
-              <TouchableOpacity
-                style={[styles.modalBtnDanger, { opacity: isRebooting || selectedDevice?.status === 'Offline' ? 0.5 : 1 }]}
-                onPress={executeReboot}
-                disabled={isRebooting || selectedDevice?.status === 'Offline'}
-              >
-                <Text style={styles.modalBtnDangerText}>
-                  {isRebooting ? '⟳ Rebooting...' : '⟳ Restart Node MCU'}
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.modalBtn, { backgroundColor: colors.primary, marginHorizontal: 8 }]}
-                onPress={() => {
-                  const id = selectedDevice.serialNumber;
-                  setSelectedDevice(null);
-                  navigation.navigate('Calibration', { deviceId: id });
-                }}
-              >
-                <Text style={[styles.modalBtnText, { color: '#fff' }]}>⚙️ Calibrate</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.modalBtn, { borderColor: colors.border }]}
-                onPress={() => setSelectedDevice(null)}
-              >
-                <Text style={[styles.modalBtnText, { color: colors.textPrimary }]}>Close Window</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
+      <DeviceDetailsModal 
+        selectedDevice={selectedDevice}
+        setSelectedDevice={setSelectedDevice}
+        colors={colors}
+        isAdmin={isAdmin}
+        handleRemoveDevice={handleRemoveDevice}
+        executeReboot={executeReboot}
+        isRebooting={isRebooting}
+        verboseLogging={verboseLogging}
+        setVerboseLogging={setVerboseLogging}
+        navigation={navigation}
+      />
     </View>
   );
 }
