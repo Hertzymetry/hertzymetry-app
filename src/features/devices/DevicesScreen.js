@@ -8,7 +8,7 @@ import StatusBadge from '../../components/shared/StatusBadge';
 import { styles } from './DevicesScreen.styles';
 
 export default function DevicesScreen({ navigation }) {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const { user } = useAuth();
   const { devices, loading, releaseDevice } = useDevices();
   const isAdmin = user?.role === 'admin';
@@ -75,6 +75,21 @@ export default function DevicesScreen({ navigation }) {
       ]
     );
   };
+
+  if (loading) {
+    return (
+      <View style={[styles.container, { backgroundColor: colors.background, padding: 20 }]}>
+        <View style={{ height: 40, width: '60%', backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)', borderRadius: 6, marginBottom: 10 }} />
+        <View style={{ height: 20, width: '40%', backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)', borderRadius: 6, marginBottom: 20 }} />
+        
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
+          {[1,2,3,4].map(i => (
+            <View key={i} style={{ width: '48%', height: 100, backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)', borderRadius: 12, marginBottom: 15 }} />
+          ))}
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
