@@ -24,7 +24,7 @@ export default function WaveformChart({ dataStream, colors, isDark, lastDataTime
 
   useEffect(() => {
     const interval = setInterval(() => {
-      if (lastDataTimeRef.current && Date.now() - lastDataTimeRef.current > 3000) {
+      if (lastDataTimeRef.current && Date.now() - lastDataTimeRef.current > 6000) {
         setIsStale(true);
       } else {
         setIsStale(false);
@@ -181,10 +181,10 @@ export default function WaveformChart({ dataStream, colors, isDark, lastDataTime
         {isStale && (
           <View style={styles.staleOverlay}>
             <View style={styles.staleBox}>
-              <Text style={{ fontSize: 24 }}>⚠️</Text>
+              <Text style={{ fontSize: 24 }}>📡</Text>
               <View>
-                <Text style={styles.staleTitle}>NODE OFFLINE</Text>
-                <Text style={styles.staleDesc}>Signal lost — no data for 3+ seconds</Text>
+                <Text style={[styles.staleTitle, { color: '#60a5fa' }]}>WAITING FOR TELEMETRY</Text>
+                <Text style={styles.staleDesc}>Connecting to edge device and ML service...</Text>
               </View>
             </View>
           </View>
