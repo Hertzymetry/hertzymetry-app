@@ -192,7 +192,11 @@ export function WebSocketProvider({ children }) {
             const payload = msg.data;
             setSpectrums(prev => ({
               ...prev,
-              [payload.deviceId]: payload.bins
+              [payload.deviceId]: {
+                z: payload.bins,
+                x: payload.binsX || [],
+                y: payload.binsY || []
+              }
             }));
 
           } else if (msg.type === 'diagnosis') {

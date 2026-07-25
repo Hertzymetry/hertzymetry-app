@@ -43,11 +43,12 @@ export default function WaveformChart({ dataStream, colors, isDark, lastDataTime
   }, [dataStream, tareEnabled]);
 
   const spectrumData = useMemo(() => {
-    if (!spectrum || !spectrum.length) return [];
-    return spectrum.map((mag, i) => ({
-      value: mag,
-      label: i % 4 === 0 ? (i * 16).toFixed(0) + 'Hz' : '',
-    }));
+    if (!spectrum || !spectrum.z || !spectrum.z.length) return { x: [], y: [], z: [] };
+    return {
+      x: (spectrum.x || []).map((mag, i) => ({ value: mag, label: i % 4 === 0 ? (i * 16).toFixed(0) + 'Hz' : '' })),
+      y: (spectrum.y || []).map((mag, i) => ({ value: mag, label: '' })),
+      z: (spectrum.z || []).map((mag, i) => ({ value: mag, label: '' })),
+    };
   }, [spectrum]);
 
   const handleExportCSV = async () => {
@@ -196,29 +197,39 @@ export default function WaveformChart({ dataStream, colors, isDark, lastDataTime
       <View style={[styles.chartHeader, { borderBottomColor: colors.borderLight }]}>
         <View style={{ flex: 1 }}>
           <Text style={[styles.chartTitle, { color: colors.textPrimary }]}>Frequency Spectrum (FFT)</Text>
-          <Text style={[styles.chartSubtitle, { color: colors.textTertiary }]}>Real-time Z-axis spectral analysis (0 - 512Hz)</Text>
+          <Text style={[styles.chartSubtitle, { color: colors.textTertiary }]}>Real-time X/Y/Z spectral analysis (0 - 512Hz)</Text>
         </View>
       </View>
       <View style={styles.chartArea}>
-        {spectrumData.length > 0 ? (
+        {spectrumData.z && spectrumData.z.length > 0 ? (
           <View style={isStale ? { opacity: 0.3 } : {}}>
-            <BarChart
-              data={spectrumData}
+            <LineChart
+              data={spectrumData.x}
+              data2={spectrumData.y}
+              data3={spectrumData.z}
               width={CHART_WIDTH}
               height={180}
-              barWidth={Math.max((CHART_WIDTH / 32) - 4, 2)}
-              spacing={2}
-              roundedTop
-              frontColor="#6366f1"
-              yAxisTextStyle={{ color: colors.chartTick, fontSize: 9, fontFamily: 'monospace' }}
-              xAxisLabelTextStyle={{ color: colors.chartTick, fontSize: 8, fontFamily: 'monospace' }}
+              color1="#ef4444"
+              color2="#10b981"
+              color3="#0ea5e9"
+              thickness={2}
+              thickness2={2}
+              thickness3={2}
+              hideDataPoints
+              hideDataPoints2
+              hideDataPoints3
+              curved
               xAxisColor={colors.chartGrid}
               yAxisColor={colors.chartGrid}
+              yAxisTextStyle={{ color: colors.chartTick, fontSize: 9, fontFamily: 'monospace' }}
+              xAxisLabelTextStyle={{ color: colors.chartTick, fontSize: 8, fontFamily: 'monospace' }}
+              backgroundColor={colors.surface}
               rulesColor={colors.chartGrid}
-              hideRules={false}
               noOfSections={4}
+              spacing={Math.max(CHART_WIDTH / 32, 6)}
+              adjustToWidth
               isAnimated={false}
-              disableScroll
+              animateOnDataChange={false}
             />
           </View>
         ) : (
