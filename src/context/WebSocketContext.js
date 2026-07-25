@@ -17,6 +17,7 @@ export function WebSocketProvider({ children }) {
   const [dataStream, setDataStream] = useState([]);
   const [latestData, setLatestData] = useState({ x: 0, y: 0, z: 0, status: 'Healthy / Normal' });
   const [isConnected, setIsConnected] = useState(false);
+  const [isReconnecting, setIsReconnecting] = useState(false);
   const [anomalyLogs, setAnomalyLogs] = useState([]);
   const [toasts, setToasts] = useState([]);
   const [lastDataTime, setLastDataTime] = useState(Date.now());
@@ -143,12 +144,14 @@ export function WebSocketProvider({ children }) {
 
       ws.onopen = () => {
         setIsConnected(true);
+        setIsReconnecting(false);
         console.log('✅ Telemetry WebSocket connected!');
       };
 
       ws.onclose = () => {
         setIsConnected(false);
         if (!isClosedDeliberately) {
+          setIsReconnecting(true);
           console.log('❌ WebSocket closed. Reconnecting in 3s...');
           reconnectTimeoutRef.current = setTimeout(connectWebSocket, 3000);
         }
@@ -251,6 +254,7 @@ export function WebSocketProvider({ children }) {
         dataStream,
         latestData,
         isConnected,
+        isReconnecting,
         anomalyLogs,
         isAnomalous,
         toasts,

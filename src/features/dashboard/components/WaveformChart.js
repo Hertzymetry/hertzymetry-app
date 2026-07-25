@@ -46,7 +46,7 @@ export default function WaveformChart({ dataStream, colors, isDark, lastDataTime
     if (!spectrum || !spectrum.length) return [];
     return spectrum.map((mag, i) => ({
       value: mag,
-      label: i % 4 === 0 ? (i * (5 / 32)).toFixed(1) + 'Hz' : '',
+      label: i % 4 === 0 ? (i * 16).toFixed(0) + 'Hz' : '',
     }));
   }, [spectrum]);
 
@@ -196,7 +196,7 @@ export default function WaveformChart({ dataStream, colors, isDark, lastDataTime
       <View style={[styles.chartHeader, { borderBottomColor: colors.borderLight }]}>
         <View style={{ flex: 1 }}>
           <Text style={[styles.chartTitle, { color: colors.textPrimary }]}>Frequency Spectrum (FFT)</Text>
-          <Text style={[styles.chartSubtitle, { color: colors.textTertiary }]}>Real-time Z-axis spectral analysis (0 - 5Hz)</Text>
+          <Text style={[styles.chartSubtitle, { color: colors.textTertiary }]}>Real-time Z-axis spectral analysis (0 - 512Hz)</Text>
         </View>
       </View>
       <View style={styles.chartArea}>
@@ -224,7 +224,7 @@ export default function WaveformChart({ dataStream, colors, isDark, lastDataTime
         ) : (
           <View style={styles.chartEmpty}>
             <Text style={[styles.chartEmptyText, { color: colors.textTertiary }]}>
-              Buffering spectrum data... (Waiting for 64 points)
+              Waiting for edge-computed FFT spectrum data...
             </Text>
           </View>
         )}
