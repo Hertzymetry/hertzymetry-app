@@ -176,17 +176,19 @@ export function WebSocketProvider({ children }) {
             setLastDataTime(Date.now());
 
             // Buffer the point for throttled chart rendering
-            const timestamp = new Date(payload.timestamp).getTime();
-            const timeLabel = new Date(payload.timestamp).toLocaleTimeString('en-US', { hour12: false });
-            const newPoint = {
-              time: timeLabel,
-              timestamp,
-              x: payload.x,
-              y: payload.y,
-              z: payload.z,
-              status: payload.status,
-            };
-            rawBufferRef.current.push(newPoint);
+            if (payload.status !== 'Calibrating...') {
+              const timestamp = new Date(payload.timestamp).getTime();
+              const timeLabel = new Date(payload.timestamp).toLocaleTimeString('en-US', { hour12: false });
+              const newPoint = {
+                time: timeLabel,
+                timestamp,
+                x: payload.x,
+                y: payload.y,
+                z: payload.z,
+                status: payload.status,
+              };
+              rawBufferRef.current.push(newPoint);
+            }
 
           } else if (msg.type === 'spectrum') {
             const payload = msg.data;
