@@ -52,17 +52,45 @@ export default function FaultDiagnosisCard({ diagnosis, colors, isDark }) {
       <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
         <Text style={[styles.title, { color: colors.text }]}>🔧 Fault Diagnosis</Text>
         <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-          Collecting data for analysis... The AI engine needs at least 64 sensor readings to build a baseline.
+          Waiting for telemetry... The AI microservice will provide real-time fault diagnostics once data is received.
         </Text>
         <View style={styles.bufferingContainer}>
-          <View style={styles.bufferDot} />
-          <Text style={styles.bufferText}>Buffering sensor data</Text>
+          <View style={[styles.bufferDot, { backgroundColor: '#3b82f6' }]} />
+          <Text style={styles.bufferText}>Connecting to ML Engine...</Text>
         </View>
       </View>
     );
   }
 
-  const { overallHealth, overallAction, severity, faults, peakFrequencies, faultCount } = diagnosis;
+  let normalizedDiagnosis = diagnosis;
+  if (diagnosis && diagnosis.faultCode !== undefined) {
+    const isHealthy = diagnosis.faultCode === 0;
+    
+    normalizedDiagnosis = {
+      overallHealth: isHealthy ? 'Healthy' : (diagnosis.faultCode === 3 ? 'Critical' : 'Warning'),
+      overallAction: isHealthy ? 'System operating normally' : 'Maintenance action required',
+      severity: {
+        rmsVelocity: undefined, 
+        isDanger: diagnosis.faultCode === 3,
+        isAlarm: diagnosis.faultCode !== 0 && diagnosis.faultCode !== 3
+      },
+      faultCount: isHealthy ? 0 : 1,
+      faults: isHealthy ? [] : [{
+        type: diagnosis.diagnosis,
+        label: diagnosis.diagnosis,
+        urgency: diagnosis.faultCode === 3 ? 'critical' : 'high',
+        confidence: diagnosis.confidence,
+        description: `AI Engine detected ${diagnosis.confidence}% probability of ${diagnosis.diagnosis}.`,
+        action: 'Inspect equipment and verify.',
+        timeEstimate: 'ASAP',
+        activeFor: 'Just now',
+        occurrences: 1
+      }],
+      peakFrequencies: []
+    };
+  }
+
+  const { overallHealth, overallAction, severity, faults, peakFrequencies, faultCount } = normalizedDiagnosis;
   const healthColor = HEALTH_COLORS[overallHealth] || colors.textSecondary;
   const healthIcon = HEALTH_ICONS[overallHealth] || '❓';
 
